@@ -11,10 +11,10 @@ const DASHBOARD = (name) => ({
   unread: 2,
   notice: { kind: 'official', title: 'Objection due 14 March 2027', body: 'Plot 118, Kuje. We’ll have the draft ready for you by 2 March' },
   stats: [
-    { value: 4, format: 'int', label: 'matters open, one partner each', icon: 'matters' },
-    { value: 1.62, format: 'naira-m', label: 'billed of ₦2.40m quoted', icon: 'law' },
-    { value: '3 Feb', format: 'text', label: 'next hearing, Federal High Court', icon: 'calendar' },
-    { value: 11, format: 'int', label: 'documents on record', icon: 'document' },
+    { value: 4, format: 'int', label: 'matters open, one partner each', icon: 'matters', go: 'matters' },
+    { value: 1.62, format: 'naira-m', label: 'billed of ₦2.40m quoted', icon: 'law', go: 'fees' },
+    { value: '3 Feb', format: 'text', label: 'next hearing, Federal High Court', icon: 'calendar', go: 'hearings' },
+    { value: 11, format: 'int', label: 'documents on record', icon: 'document', go: 'documents' },
   ],
   range: { from: '2026-10-01', to: '2027-05-31' },
   matters: [
@@ -28,6 +28,12 @@ const DASHBOARD = (name) => ({
     { area: 'disputes', title: 'Boundary claim, Kuje', billed: 420, quoted: 800 },
     { area: 'agri', title: 'Outgrower contract, Mararaba Co-op', billed: 400, quoted: 400 },
     { area: 'water', title: 'Irrigation licence renewal', billed: 180, quoted: 350 },
+  ],
+  todos: [
+    { title: 'Bring your C of O to the survey', meta: 'Plot 118, Kuje, 10:00', when: '09 Jan', action: 'Add to calendar', mock: 'Survey on site added to your calendar' },
+    { title: 'Pay the ₦180k survey fee', meta: 'Plot 118, as quoted in October', when: '15 Jan', action: 'Pay', go: 'fees' },
+    { title: 'Review the outgrower agreement, draft 2', meta: 'Outgrower contract', when: '20 Jan', action: 'Review', go: 'documents' },
+    { title: 'Sign the outgrower contract', meta: 'At our Abuja office or by e-signature', when: '20 Jan', action: 'Book a time', compose: 'Outgrower contract, Mararaba Co-op' },
   ],
   nextInvoice: { title: 'Next invoice: ₦180k on 15 Jan', body: 'Survey fee for Plot 118, as quoted in October' },
   events: [

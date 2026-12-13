@@ -70,7 +70,7 @@ function timeline(d) {
     <div class="timeline">
       <div class="tl-months">${m.map(x => `<span style="left:${x.at}%">${x.label}</span>`).join('')}</div>
       <div class="tl-body">
-        <div class="tl-plot" style="position:absolute;inset:0 0 0 var(--label)">${m.map(x => `<i class="tl-grid" style="left:${x.at}%"></i>`).join('')}<i class="tl-today" style="left:${today}%"><span>Today, ${todayLabel}</span></i></div>
+        <div class="tl-plot" style="position:absolute;inset:0 0 0 var(--label)">${m.map(x => `<i class="tl-grid" style="left:${x.at}%"></i>`).join('')}<i class="tl-todayband" style="left:calc(${today}% - 12px)"></i><i class="tl-today" style="left:${today}%"><span>Today, ${todayLabel}</span></i></div>
         ${rows}
       </div>
     </div>
@@ -148,12 +148,19 @@ addEventListener('keydown', e => { if ((e.key === 'g' || e.key === 'G') && !/INP
 if (new URLSearchParams(location.search).has('grid')) document.body.classList.add('show-grid');
 let snapRaf; addEventListener('resize', () => { cancelAnimationFrame(snapRaf); snapRaf = requestAnimationFrame(snapRows); });
 
+function needsYou(d) {
+  if (!d.todos || !d.todos.length) return '';
+  return `<section class="card needs-you" id="needs-you" data-name="needs you"><div><h2 class="heading">Needs you</h2><p class="body">${d.todos.length} things only you can do, in date order</p></div>
+    <div class="todo-list">${d.todos.map(t => `<div class="todo" data-search><div class="todo-t"><b class="label">${esc(t.title)}</b><span class="body">${esc(t.meta)}</span></div><span class="body tabular todo-when">${esc(t.when)}</span>
+      <button class="btn btn-primary" data-action ${t.go ? `data-go="${t.go}"` : t.compose ? `data-compose="${esc(t.compose)}"` : `data-mock="${esc(t.mock)}"`}>${esc(t.action)}</button></div>`).join('')}</div></section>`;
+}
 const head = (title, intro) => `<div style="display:grid;gap:8px"><h1 class="display">${esc(title)}</h1>${intro ? `<p class="body intro">${esc(intro)}</p>` : ''}</div>`;
 const VIEWS = {
   overview: d => {
     const hour = new Date().getHours(); const greet = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
     return `<div class="greeting" style="display:grid;gap:4px"><h1 class="heading">${greet}, ${esc(d.client.firstName)}</h1><p class="body intro">Four matters are open. One objection needs your review before 2 March.</p></div>
-    <section class="card stats info-tab" id="info-tab" data-name="info-tab">${d.stats.map(s => `<div class="stat"><span class="display tabular" data-stat='${JSON.stringify(s)}'>${s.format === 'naira-m' ? '₦' + s.value.toFixed(2) + 'm' : s.value}</span><span class="stat-ic">${icon(s.icon || 'document', 36)}</span><span class="body stat-label">${esc(s.label)}</span></div>`).join('')}</section>
+    <section class="card stats info-tab" id="info-tab" data-name="info-tab">${d.stats.map(s => `<a href="#/${s.go || 'overview'}" class="stat" data-interact data-go="${s.go || 'overview'}"><span class="display tabular" data-stat='${JSON.stringify(s)}'>${s.format === 'naira-m' ? '₦' + s.value.toFixed(2) + 'm' : s.value}</span><span class="stat-ic">${icon(s.icon || 'document', 36)}</span><span class="body stat-label">${esc(s.label)}</span></a>`).join('')}</section>
+    ${needsYou(d)}
     ${timeline(d)}
     <div class="row2">${fees(d)}${coming(d)}</div>
     <div class="row2">${documents(d)}${upload(d)}</div>`;
