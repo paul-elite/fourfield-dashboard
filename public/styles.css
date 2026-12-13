@@ -217,8 +217,8 @@ textarea.input { height: 144px; padding: 8px 16px; resize: vertical; }
 
 @media (max-width: 860px) { .grid-overlay { left: 16px; right: 16px; top: 24px; bottom: 48px; } }
 
-/* ad-div: the objection notice (Objection due 14 March 2027). 3 layout columns, content stacks */
-.main > .notice { grid-column: span 3; align-items: flex-start; flex-wrap: wrap; row-gap: 8px; }
+/* ad-div: the objection notice (Objection due 14 March 2027). 4 layout columns, content stacks */
+.main > .notice { grid-column: span 4; align-items: flex-start; flex-wrap: wrap; row-gap: 8px; }
 .notice .grow { flex: 1 1 0; min-width: 0; }
 .main > .notice { display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: 16px; row-gap: 16px; align-content: start; }
 .notice > .btn { grid-column: 2; justify-self: start; }
@@ -231,3 +231,6 @@ textarea.input { height: 144px; padding: 8px 16px; resize: vertical; }
 /* Side nav type: 200 lighter, matching the top nav (500 → 300, 400 → 200) */
 .sidebar .nav a, .sidebar .nav .badge, .sidebar .partner .label { font-weight: 300; }
 .sidebar .partner .body, .sidebar .partner a { font-weight: 200; }
+
+/* Top bar: avatar and message button pinned at the left end, search fills the rest */
+.topbar .acts { order: -1; flex-direction: row-reverse; }

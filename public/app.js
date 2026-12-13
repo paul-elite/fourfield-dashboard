@@ -151,7 +151,7 @@ function render(d) {
   $('#main').innerHTML = `
     <div style="display:grid;gap:8px"><h1 class="display">${greet}, ${esc(d.client.firstName)}</h1><p class="body intro">Four matters are open. One objection needs your review before 2 March.</p></div>
     <div class="notice ad-div" id="ad-div" data-name="ad-div">${icon('deadline', 24)}<div class="grow"><b class="label">${esc(d.notice.title)}</b><div class="body">${esc(d.notice.body)}</div></div><a href="#" class="btn btn-primary" data-action data-mock="The notice">Read the notice</a></div>
-    <section class="card stats" id="stats">${d.stats.map(s => `<div class="stat"><span class="display tabular" data-stat='${JSON.stringify(s)}'>${s.format === 'naira-m' ? '₦' + s.value.toFixed(2) + 'm' : s.value}</span><span class="body">${esc(s.label)}</span></div>`).join('')}</section>
+    <section class="card stats info-tab" id="info-tab" data-name="info-tab">${d.stats.map(s => `<div class="stat"><span class="display tabular" data-stat='${JSON.stringify(s)}'>${s.format === 'naira-m' ? '₦' + s.value.toFixed(2) + 'm' : s.value}</span><span class="body">${esc(s.label)}</span></div>`).join('')}</section>
     ${timeline(d)}
     <div class="row2">${fees(d)}${coming(d)}</div>
     <div class="row2">${documents(d)}${upload(d)}</div>`;
