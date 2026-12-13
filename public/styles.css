@@ -91,7 +91,7 @@ a { color: var(--action-strong-100); text-decoration: none; }
 .app { display: grid; grid-template-columns: 264px 1fr; min-height: 100vh; }
 .sidebar { background: var(--card-default-100); box-shadow: 0.5px 0 0 var(--border-subtle-100); padding: 32px 24px; display: flex; flex-direction: column; justify-content: space-between; gap: 40px; position: sticky; top: 0; height: 100vh; }
 .nav { display: grid; gap: 8px; margin-top: 40px; }
-.nav a { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; white-space: nowrap; text-wrap: nowrap; color: var(--text-default-100); font: 500 16px/24px var(--sans); }
+.nav a { display: flex; align-items: center; gap: 8px; height: 40px; margin: 0 -24px; padding: 0 24px; white-space: nowrap; text-wrap: nowrap; color: var(--text-default-100); font: 500 16px/24px var(--sans); }
 .nav a.on { background: var(--action-subtle-100); color: var(--action-strong-100); }
 .nav .badge { margin-left: auto; min-width: 24px; height: 24px; display: grid; place-items: center; padding: 0 8px; background: var(--action-default-100); color: #fff; font: 500 16px/1 var(--sans); }
 .partner { background: var(--card-subtle-100); padding: 24px; display: grid; gap: 8px; }
