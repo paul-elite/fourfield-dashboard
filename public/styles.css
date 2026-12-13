@@ -100,7 +100,7 @@ a { color: var(--action-strong-100); text-decoration: none; }
 .partner a { display: flex; align-items: center; gap: 8px; }
 .main { padding: 32px 48px 64px; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); grid-auto-rows: 48px; column-gap: 24px; row-gap: 24px; align-content: start; max-width: 1176px; position: relative; }
 .main > * { grid-column: 1 / -1; min-width: 0; }
-.topbar { display: flex; align-items: center; gap: 16px; margin: -32px -48px 0; padding: 16px 48px; background: var(--card-default-100); box-shadow: 0 0.5px 0 var(--elevation-default-15); position: relative; z-index: 2; }
+.topbar { display: flex; align-items: center; gap: 16px; margin: -32px -48px 0; padding: 16px 48px; background: var(--card-default-100); box-shadow: 0 0.5px 0 var(--elevation-default-15); position: sticky; top: 0; z-index: 30; }
 .topbar .search { background: var(--card-subtle-100); box-shadow: none; }
 .topbar .search { flex: 1; min-width: 0; }
 .topbar .grow { display: none; }
