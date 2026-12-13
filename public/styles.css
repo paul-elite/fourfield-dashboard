@@ -307,3 +307,6 @@ textarea.input { height: 144px; padding: 8px 16px; resize: vertical; }
 /* ad-div: 3½ layout columns (4 columns minus half a column) */
 .main > .notice { justify-self: start; width: calc(100% - (100% - 72px) / 8); }
 @media (max-width: 860px) { .main > .notice { width: auto; justify-self: stretch; } }
+
+/* Top bar search: small, fixed width */
+.topbar .search { flex: 0 1 336px; height: 40px; margin-right: auto; }
