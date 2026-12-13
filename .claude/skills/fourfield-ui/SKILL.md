@@ -63,7 +63,11 @@ Rules the user set while shipping the Fourfield client dashboard. They override 
 - **user card** — the partner panel at the foot of the side nav.
 - **documents on record** — the documents table card.
 - **send us a document** — the upload card.
+- **needs you** — the overview's action list (things only the client can do), in date order, each with a primary button.
 - **ad-div / ad-card** — the objection notice; it was made a banner, then **removed** at the user's request. Don't bring it back unless asked.
+
+## References
+- When asked to improve the design, look at real products on Mobbin first and only adopt patterns that fit these rules (e.g. clickable stat cards, an action list, a shaded today column).
 
 ## Product behaviour (mock)
 - Sign-up lets anyone in, with staged loading steps; the server simulates latency (0.7–1.2s) so loading states are real.
