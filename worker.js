@@ -45,6 +45,23 @@ const DASHBOARD = (name) => ({
     { title: 'Statement of claim', matter: 'Boundary claim, Kuje', added: '19 Nov 2026', status: 'Filed' },
     { title: 'Certificate of occupancy', matter: 'Perfection of title, Plot 118', added: '14 Oct 2026', status: 'On record' },
   ],
+  threads: [
+    { id: 't1', from: 'Adaeze Nwosu', subject: 'Survey on site, Plot 118', time: '09:12', unread: true, messages: [
+      { me: false, at: 'Yesterday 16:40', text: 'Good afternoon Chidinma. The surveyor has confirmed 9 January at 10:00 at Kuje.' },
+      { me: false, at: '09:12', text: 'Please bring your C of O and the receipt from the 2019 purchase. I’ll meet you there.' } ] },
+    { id: 't2', from: 'Adaeze Nwosu', subject: 'Outgrower agreement, draft 2', time: 'Mon', unread: true, messages: [
+      { me: false, at: 'Mon 11:05', text: 'Draft 2 is in your documents. The main change is clause 7: the Co-op now carries transport costs.' } ] },
+    { id: 't3', from: 'Tunde Bello', subject: 'Irrigation licence renewal', time: '2 Dec', unread: false, messages: [
+      { me: true, at: '1 Dec 14:02', text: 'Has the ministry acknowledged the renewal?' },
+      { me: false, at: '2 Dec 10:30', text: 'Yes, the acknowledgement is on record. We expect a decision by mid February.' } ] },
+  ],
+  invoices: [
+    { no: 'FF-INV-0412', date: '15 Jan 2027', matter: 'Perfection of title, Plot 118', amount: 180, status: 'Due', due: true },
+    { no: 'FF-INV-0398', date: '01 Dec 2026', matter: 'Boundary claim, Kuje', amount: 220, status: 'Paid' },
+    { no: 'FF-INV-0377', date: '14 Nov 2026', matter: 'Outgrower contract, Mararaba Co-op', amount: 400, status: 'Paid' },
+    { no: 'FF-INV-0361', date: '28 Oct 2026', matter: 'Perfection of title, Plot 118', amount: 440, status: 'Paid' },
+    { no: 'FF-INV-0350', date: '12 Oct 2026', matter: 'Irrigation licence renewal', amount: 180, status: 'Paid' },
+  ],
   matterOptions: ['Perfection of title, Plot 118', 'Outgrower contract, Mararaba Co-op', 'Irrigation licence renewal', 'Boundary claim, Kuje'],
   typeOptions: ['Survey plan', 'Certificate of occupancy', 'Deed of assignment', 'Lease', 'Correspondence', 'Other'],
 });
@@ -66,6 +83,22 @@ export default {
     if (url.pathname === '/api/documents' && req.method === 'POST') {
       await sleep(jitter(1000, 1600));
       return json({ ok: true, reference: 'FF-DOC-' + Math.floor(1000 + Math.random() * 9000) });
+    }
+    if (url.pathname === '/api/messages' && req.method === 'POST') {
+      await sleep(jitter(500, 900));
+      return json({ ok: true, at: 'Just now' });
+    }
+    if (url.pathname === '/api/messages/reply') {
+      await sleep(jitter(1600, 2600));
+      return json({ at: 'Just now', text: 'Thanks, noted. I’ll come back to you on this today.' });
+    }
+    if (url.pathname === '/api/account' && req.method === 'POST') {
+      await sleep(jitter(700, 1100));
+      return json({ ok: true });
+    }
+    if (url.pathname === '/api/invoices/pay' && req.method === 'POST') {
+      await sleep(jitter(1200, 1800));
+      return json({ ok: true, receipt: 'FF-RCT-' + Math.floor(1000 + Math.random() * 9000) });
     }
     if (url.pathname.startsWith('/api/')) return json({ error: 'Not found' }, 404);
     const res = await env.ASSETS.fetch(req);

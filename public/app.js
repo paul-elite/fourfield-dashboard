@@ -34,10 +34,11 @@ function skeleton() {
 }
 
 // ---------- render
-function sidebar(d) {
-  const items = [['home', 'Overview', true], ['matters', 'Matters'], ['deadline', 'Hearings & deadlines'], ['document', 'Documents'], ['messages', 'Messages', false, d.unread], ['law', 'Fees'], ['account', 'Account']];
-  return `<div><nav class="nav" aria-label="Main">${items.map(([ic, label, on, badge]) => `<a href="#" class="${on ? 'on' : ''}" data-action data-nav="${esc(label)}">${icon(ic, 16)}<span>${esc(label)}</span>${badge ? `<span class="badge">${badge}</span>` : ''}</a>`).join('')}</nav></div>
-  <div class="partner"><div><div class="label">${esc(d.partner.name)}</div><div class="body">${esc(d.partner.role)}</div></div>
+const NAV = [['overview', 'home', 'Overview'], ['matters', 'matters', 'Matters'], ['hearings', 'deadline', 'Hearings & deadlines'], ['documents', 'document', 'Documents'], ['messages', 'messages', 'Messages'], ['fees', 'law', 'Fees'], ['account', 'account', 'Account']];
+function sidebar(d, view) {
+  const unread = (d.threads || []).filter(t => t.unread).length;
+  return `<div><nav class="nav" aria-label="Main">${NAV.map(([key, ic, label]) => `<a href="#/${key}" class="${key === view ? 'on' : ''}" data-action data-view="${key}" ${key === view ? 'aria-current="page"' : ''}>${icon(ic, 16)}<span>${esc(label)}</span>${key === 'messages' && unread ? `<span class="badge">${unread}</span>` : ''}</a>`).join('')}</nav></div>
+  <div class="partner user-card" id="user-card" data-name="user-card"><div><div class="label">${esc(d.partner.name)}</div><div class="body">${esc(d.partner.role)}</div></div>
     <a href="tel:${d.partner.phone.replace(/\s/g, '')}" data-action>${icon('phone', 16)}<span>${esc(d.partner.phone)}</span></a>
     <a href="mailto:${esc(d.partner.email)}" data-action>${icon('mail', 16)}<span>${esc(d.partner.email)}</span></a></div>`;
 }
@@ -73,7 +74,7 @@ function timeline(d) {
         ${rows}
       </div>
     </div>
-    <div class="tl-foot"><a href="#" class="btn btn-secondary" data-action data-mock="All matters">Open all matters</a></div>
+    <div class="tl-foot"><a href="#" class="btn btn-secondary" data-action data-go="matters">Open all matters</a></div>
   </section>`;
 }
 
@@ -84,7 +85,7 @@ function fees(d) {
   return `<section class="card" id="fees"><div class="t" style="display:grid;gap:8px"><h2 class="heading">Fees, quoted against billed</h2><p class="body intro">Every step was quoted before we started. You’ve been billed ${naira(billed)} of ${naira(quoted)}</p></div>
     <div class="fees">${d.fees.map(f => { const [, def, sub] = AREA[f.area]; return `<div class="fee"><div class="labels"><b>${esc(f.title)}</b><span class="body tabular" data-count="${f.billed}" data-of="${f.quoted}">${f.billed === f.quoted ? `${naira(f.quoted)}, billed in full` : `${naira(f.billed)} of ${naira(f.quoted)}`}</span></div>
       <div class="bar" style="width:${f.quoted / max * 100}%"><i class="q" style="right:0;background:${v(sub)}"></i><i class="b" style="width:${f.billed / f.quoted * 100}%;background:${v(def)}"></i></div></div>`; }).join('')}</div>
-    <div class="next-inv"><div><b class="label">${esc(d.nextInvoice.title)}</b><div class="body">${esc(d.nextInvoice.body)}</div></div><a href="#" class="btn btn-secondary" data-action data-mock="Invoices">See every invoice</a></div></section>`;
+    <div class="next-inv"><div><b class="label">${esc(d.nextInvoice.title)}</b><div class="body">${esc(d.nextInvoice.body)}</div></div><a href="#" class="btn btn-secondary" data-action data-go="fees">See every invoice</a></div></section>`;
 }
 
 function coming(d) {
@@ -93,7 +94,7 @@ function coming(d) {
 }
 
 function documents(d) {
-  return `<section class="card" id="documents"><div class="card-head" style="align-items:center"><h2 class="heading">Documents on record</h2><a href="#" class="btn btn-secondary" data-action data-mock="All documents">All documents</a></div>
+  return `<section class="card" id="documents"><div class="card-head" style="align-items:center"><h2 class="heading">Documents on record</h2><a href="#" class="btn btn-secondary" data-action data-go="documents">All documents</a></div>
     <table class="docs"><colgroup><col style="width:46%"><col style="width:24%"><col style="width:30%"></colgroup>
       <thead><tr><th class="txt">Document</th><th class="num">Added</th><th class="txt">Status</th></tr></thead>
       <tbody>${d.documents.map(x => `<tr data-interact data-doc="${esc(x.title)}" tabindex="0">
@@ -141,25 +142,85 @@ addEventListener('keydown', e => { if ((e.key === 'g' || e.key === 'G') && !/INP
 if (new URLSearchParams(location.search).has('grid')) document.body.classList.add('show-grid');
 let snapRaf; addEventListener('resize', () => { cancelAnimationFrame(snapRaf); snapRaf = requestAnimationFrame(snapRows); });
 
-function render(d) {
-  $('#sidebar').innerHTML = sidebar(d);
-  $('#topnav').innerHTML = `<div class="brand">${logo()}</div><div class="topbar"><label class="search" data-interact>${icon('search', 16)}<input id="q" placeholder="Search matters, documents or plot numbers" aria-label="Search"></label><div class="acts">
-      <button class="btn btn-primary" data-action id="msgBtn">Message ${esc(d.partner.name.split(' ')[0])} ${icon('messages', 16)}</button>
-      <button class="avatar" data-action id="avatar" title="Sign out" style="border:0">${esc(d.client.initials)}</button></div></div>`;
-  const hour = new Date().getHours();
-  const greet = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
-  $('#main').innerHTML = `
-    <div style="display:grid;gap:8px"><h1 class="display">${greet}, ${esc(d.client.firstName)}</h1><p class="body intro">Four matters are open. One objection needs your review before 2 March.</p></div>
-    <div class="notice ad-div" id="ad-div" data-name="ad-div">${icon('deadline', 24)}<div class="grow"><b class="label">${esc(d.notice.title)}</b><div class="body">${esc(d.notice.body)}</div></div><a href="#" class="btn btn-primary" data-action data-mock="The notice">Read the notice</a></div>
+const head = (title, intro) => `<div style="display:grid;gap:8px"><h1 class="display">${esc(title)}</h1>${intro ? `<p class="body intro">${esc(intro)}</p>` : ''}</div>`;
+const VIEWS = {
+  overview: d => {
+    const hour = new Date().getHours(); const greet = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+    return `<div style="display:grid;gap:8px"><h1 class="heading">${greet}, ${esc(d.client.firstName)}</h1><p class="body intro">Four matters are open. One objection needs your review before 2 March.</p></div>
+    <div class="notice ad-div" id="ad-div" data-name="ad-div">${icon('deadline', 24)}<div class="grow"><b class="label">${esc(d.notice.title)}</b><div class="body">${esc(d.notice.body)}</div></div><a href="#/hearings" class="btn btn-primary" data-action data-go="hearings">Read the notice</a></div>
     <section class="card stats info-tab" id="info-tab" data-name="info-tab">${d.stats.map(s => `<div class="stat"><span class="display tabular" data-stat='${JSON.stringify(s)}'>${s.format === 'naira-m' ? '₦' + s.value.toFixed(2) + 'm' : s.value}</span><span class="body">${esc(s.label)}</span></div>`).join('')}</section>
     ${timeline(d)}
     <div class="row2">${fees(d)}${coming(d)}</div>
     <div class="row2">${documents(d)}${upload(d)}</div>`;
-  bindInteractive();
-  wire(d);
-  snapRows(); document.fonts.ready.then(snapRows);
-  animate();
+  },
+  matters: d => `${head('Matters', 'Four open matters, one partner each. Each card shows where it stands and what happens next.')}
+    ${timeline(d).replace(/<div class="tl-foot">[\s\S]*?<\/div>\s*<\/section>$/, '</section>')}
+    <div class="grid8">${d.matters.map(m => { const f = d.fees.find(x => x.title.startsWith(m.title.split(',')[0])) || {}; const [, def] = AREA[m.area]; const done = Math.round(Math.max(0, Math.min(1, (D(d.today) - D(m.start)) / (D(m.end) - D(m.start)))) * 100);
+      return `<section class="card span4 matter" data-search><div class="card-head" style="align-items:center"><h2 class="heading">${esc(m.title)}</h2><i class="cell" style="background:${v(def)}"></i></div>
+        <p class="body">${esc(m.next)}</p>
+        <div class="fee"><div class="labels"><span class="body">Time elapsed</span><span class="body tabular">${done}%</span></div><div class="bar"><i class="q" style="right:0;background:${v(AREA[m.area][2])}"></i><i class="b" style="width:${done}%;background:${v(def)}"></i></div></div>
+        <div class="labels" style="display:flex;justify-content:space-between"><span class="body">Billed</span><span class="body tabular">${f.billed ? naira(f.billed) + ' of ' + naira(f.quoted) : '—'}</span></div>
+        <div class="btns"><button class="btn btn-primary" data-action data-compose="${esc(m.title)}">Message about this</button><a href="#/documents" class="btn btn-secondary" data-action data-go="documents">Documents</a></div></section>`; }).join('')}</div>`,
+  hearings: d => `${head('Hearings & deadlines', 'Everything with a date on it, in order. Add any of them to your calendar.')}
+    <div class="notice ad-div" data-name="ad-div">${icon('deadline', 24)}<div class="grow"><b class="label">${esc(d.notice.title)}</b><div class="body">${esc(d.notice.body)}</div></div><button class="btn btn-primary" data-action data-mock="Calendar invite for the objection deadline sent">Add to calendar</button></div>
+    <section class="card"><div class="evlist">${d.events.map(e => `<div class="ev" data-interact data-search><div class="d"><b class="tabular">${e.day}</b><span class="subtle">${e.month}</span></div><div><b>${esc(e.title)}</b><div class="body">${esc(e.body)}</div></div><button class="btn btn-secondary" data-action data-mock="Added “${esc(e.title)}” to your calendar">Add to calendar</button></div>`).join('')}</div></section>`,
+  documents: d => `${head('Documents', 'Everything on record across your matters, and a place to send us new ones.')}<div class="row2">${documents(d).replace(/<a href="#\/documents"[^>]*>All documents<\/a>/, '')}${upload(d)}</div>`,
+  messages: d => { const t = d.threads.find(x => x.id === state.thread) || d.threads[0]; state.thread = t.id;
+    return `${head('Messages', 'Write to your lawyers directly. Replies usually come the same working day.')}
+    <div class="row2 msgs"><section class="card" style="padding:0">${d.threads.map(x => `<a href="#/messages" class="thread ${x.id === t.id ? 'on' : ''}" data-action data-thread="${x.id}" data-search><div class="tt"><b class="crop1">${esc(x.from)}</b><span class="body tabular">${esc(x.time)}</span></div><span class="body crop1">${esc(x.subject)}</span>${x.unread ? '<i class="dot"></i>' : ''}</a>`).join('')}</section>
+    <section class="card convo"><div><h2 class="heading">${esc(t.subject)}</h2><p class="body">With ${esc(t.from)}</p></div>
+      <div class="bubbles" id="bubbles">${t.messages.map(bubble).join('')}</div>
+      <form id="replyForm" class="reply"><textarea class="input" name="text" placeholder="Write a reply" data-interact required></textarea><div><button class="btn btn-md btn-primary" data-action type="submit">Send</button></div></form></section></div>`; },
+  fees: d => `${head('Fees', 'Every step was quoted before we started. Pay invoices here when they fall due.')}
+    <div class="row2">${fees(d).replace(/<div class="next-inv">[\s\S]*?<\/div><\/section>$/, '</section>')}
+    <section class="card"><h2 class="heading">Invoices</h2><table class="docs"><colgroup><col style="width:30%"><col style="width:24%"><col style="width:20%"><col style="width:26%"></colgroup>
+      <thead><tr><th class="txt">Invoice</th><th class="num">Date</th><th class="num">Amount</th><th class="txt">Status</th></tr></thead>
+      <tbody>${d.invoices.map(x => `<tr data-interact data-search><td class="txt"><span class="crop label">${esc(x.no)}</span><span class="crop body">${esc(x.matter)}</span></td><td class="num body">${esc(x.date)}</td><td class="num body">${naira(x.amount)}</td><td class="txt">${x.due ? `<button class="btn btn-primary" data-action data-pay="${esc(x.no)}">Pay ${naira(x.amount)}</button>` : `<span class="body crop">${esc(x.status)}</span>`}</td></tr>`).join('')}</tbody></table></section></div>`,
+  account: d => `${head('Account', 'Your details and how we keep in touch.')}
+    <div class="row2"><section class="card"><form id="accountForm" class="upload">
+      <h2 class="heading">Your details</h2>
+      <label class="field"><span>Full name</span><input class="input" name="name" value="${esc(d.client.name)}" data-interact></label>
+      <label class="field"><span>Email</span><input class="input" name="email" type="email" placeholder="you@example.com" value="${esc(localStorage.getItem('ff-email') || '')}" data-interact></label>
+      <label class="field"><span>Phone</span><input class="input" name="phone" placeholder="+234" data-interact></label>
+      <div class="btns"><button class="btn btn-md btn-primary" data-action type="submit">Save changes</button><button class="btn btn-md btn-secondary" data-action type="button" id="signOut">Sign out</button></div></form></section>
+    <section class="card upload"><h2 class="heading">Notifications</h2>
+      ${['Email me when a document needs review', 'Remind me a week before each hearing', 'Send invoices by email', 'Text me on deadline days'].map((x, i) => `<label class="check" data-interact><input type="checkbox" ${i < 3 ? 'checked' : ''}><span class="body" style="color:var(--text-strong-100)">${x}</span></label>`).join('')}</section></div>`,
+};
+const bubble = m => `<div class="bubble ${m.me ? 'me' : ''}"><div class="body" style="color:inherit">${esc(m.text)}</div><span class="body at">${esc(m.at)}</span></div>`;
+const state = { view: 'overview', thread: null, data: null };
+
+function render(d) {
+  state.data = d;
+  $('#topnav').innerHTML = `<div class="brand">${logo()}</div><div class="topbar"><label class="search" data-interact>${icon('search', 16)}<input id="q" placeholder="Search matters, documents or plot numbers" aria-label="Search"></label><div class="acts">
+      <button class="btn btn-primary" data-action id="msgBtn">Message ${esc(d.partner.name.split(' ')[0])} ${icon('messages', 16)}</button>
+      <button class="avatar" data-action id="avatar" title="Sign out" style="border:0">${esc(d.client.initials)}</button></div></div>`;
+  wireTop(d);
+  route(true);
 }
+
+function route(first) {
+  const d = state.data; if (!d) return;
+  const key = (location.hash.replace(/^#\/?/, '') || 'overview');
+  const view = VIEWS[key] ? key : 'overview';
+  state.view = view;
+  $('#sidebar').innerHTML = sidebar(d, view);
+  const main = $('#main');
+  const paint = () => {
+    main.innerHTML = VIEWS[view](d);
+    document.title = NAV.find(n => n[0] === view)[2] + ' · Fourfield client portal';
+    bindInteractive(); wireView(d);
+    const q = $('#q'); if (q && q.value) q.dispatchEvent(new Event('input'));
+    snapRows(); document.fonts.ready.then(snapRows);
+    animate();
+    if (!first) { main.style.opacity = '1'; scrollTo({ top: 0 }); }
+  };
+  bindInteractive($('#sidebar'));
+  if (first || reducedMotion()) return paint();
+  main.style.transition = `opacity ${PAGE_FADE}ms var(--ease)`; main.style.opacity = '0';
+  setTimeout(paint, PAGE_FADE);
+}
+const PAGE_FADE = 300;
+addEventListener('hashchange', () => route(false));
 
 // ---------- GSAP: charts and counters animate in; cards only fade (cards never move)
 function animate() {
@@ -187,18 +248,49 @@ function animate() {
   });
 }
 
-// ---------- interactions (all mocked)
-function wire(d) {
-  document.querySelectorAll('[data-nav]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); if (a.dataset.nav !== 'Overview') toast(`${esc(a.dataset.nav)} isn’t built in this test yet`); }));
-  document.querySelectorAll('[data-mock]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); toast(`${esc(a.dataset.mock)}: not built in this test yet`); }));
-  document.querySelectorAll('[data-review]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); toast(`Opening “${esc(b.dataset.review)}” for your review (mock)`); }));
-  document.querySelectorAll('[data-doc]').forEach(r => { const open = () => toast(`Opening “${esc(r.dataset.doc)}” (mock)`); r.addEventListener('click', open); r.addEventListener('keydown', e => { if (e.key === 'Enter') open(); }); });
+// ---------- interactions
+function wireTop(d) {
   $('#avatar').addEventListener('click', () => { localStorage.removeItem('ff-name'); localStorage.removeItem('ff-session'); pageLeave('/'); });
   $('#msgBtn').addEventListener('click', () => openMessage(d));
-  // search filters the table and the list
-  $('#q').addEventListener('input', e => { const q = e.target.value.toLowerCase(); document.querySelectorAll('[data-doc], .ev').forEach(n => { n.style.display = !q || n.textContent.toLowerCase().includes(q) ? '' : 'none'; }); snapRows(); });
-  // upload
-  const drop = $('#drop'), file = drop.querySelector('input');
+  $('#q').addEventListener('input', e => { const q = e.target.value.toLowerCase(); document.querySelectorAll('#main [data-doc], #main .ev, #main [data-search]').forEach(n => { n.style.display = !q || n.textContent.toLowerCase().includes(q) ? '' : 'none'; }); snapRows(); });
+}
+
+function wireView(d) {
+  document.querySelectorAll('#main [data-go]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); location.hash = '#/' + a.dataset.go; }));
+  document.querySelectorAll('#main [data-mock]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); toast(`${icon('check', 16)} ${esc(a.dataset.mock)}`); }));
+  document.querySelectorAll('#main [data-review]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); toast(`Opening “${esc(b.dataset.review)}” for your review (mock)`); }));
+  document.querySelectorAll('#main [data-doc]').forEach(r => { const open = () => toast(`Opening “${esc(r.dataset.doc)}” (mock)`); r.addEventListener('click', open); r.addEventListener('keydown', e => { if (e.key === 'Enter') open(); }); });
+  document.querySelectorAll('#main [data-compose]').forEach(b => b.addEventListener('click', () => openMessage(d, b.dataset.compose)));
+  document.querySelectorAll('#main [data-thread]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); state.thread = a.dataset.thread; const t = d.threads.find(x => x.id === a.dataset.thread); if (t) t.unread = false; route(false); }));
+  document.querySelectorAll('#main [data-pay]').forEach(b => b.addEventListener('click', async e => {
+    e.stopPropagation(); b.disabled = true; const was = b.innerHTML; b.innerHTML = '<span class="spinner"></span><span>Paying</span>';
+    const r = await fetch('/api/invoices/pay', { method: 'POST' }).then(x => x.json()).catch(() => ({ receipt: 'FF-RCT-LOCAL' }));
+    const inv = d.invoices.find(x => x.no === b.dataset.pay); if (inv) { inv.due = false; inv.status = 'Paid'; }
+    toast(`${icon('check', 16)} Test payment recorded. Receipt ${esc(r.receipt)}`); route(false);
+  }));
+  const reply = $('#replyForm');
+  if (reply) reply.addEventListener('submit', async e => {
+    e.preventDefault(); const ta = reply.querySelector('textarea'); const text = ta.value.trim(); if (!text) return;
+    const t = d.threads.find(x => x.id === state.thread); const box = $('#bubbles');
+    const mine = { me: true, at: 'Sending…', text }; t.messages.push(mine); box.insertAdjacentHTML('beforeend', bubble(mine)); ta.value = ''; snapRows();
+    await fetch('/api/messages', { method: 'POST' }).catch(() => {}); mine.at = 'Just now'; box.lastElementChild.querySelector('.at').textContent = 'Just now';
+    box.insertAdjacentHTML('beforeend', `<div class="bubble typing" id="typing"><span class="spinner"></span><span class="body">${esc(t.from.split(' ')[0])} is writing</span></div>`); snapRows();
+    const r = await fetch('/api/messages/reply').then(x => x.json()).catch(() => ({ at: 'Just now', text: 'Thanks, noted.' }));
+    $('#typing')?.remove(); const theirs = { me: false, at: r.at, text: r.text }; t.messages.push(theirs); box.insertAdjacentHTML('beforeend', bubble(theirs)); snapRows();
+  });
+  const acc = $('#accountForm');
+  if (acc) {
+    acc.addEventListener('submit', async e => {
+      e.preventDefault(); const b = acc.querySelector('[type=submit]'); b.disabled = true; const was = b.innerHTML; b.innerHTML = '<span class="spinner"></span><span>Saving</span>';
+      const f = Object.fromEntries(new FormData(acc)); await fetch('/api/account', { method: 'POST' }).catch(() => {});
+      if (f.name) { localStorage.setItem('ff-name', f.name); d.client.name = f.name; d.client.firstName = f.name.split(' ')[0]; d.client.initials = f.name.split(' ').map(p => p[0]).slice(0, 2).join('').toUpperCase(); $('#avatar').textContent = d.client.initials; }
+      if (f.email) localStorage.setItem('ff-email', f.email);
+      b.disabled = false; b.innerHTML = was; toast(`${icon('check', 16)} Saved`);
+    });
+    $('#signOut').addEventListener('click', () => { localStorage.removeItem('ff-name'); localStorage.removeItem('ff-session'); pageLeave('/'); });
+  }
+  const drop = $('#drop'); if (!drop) return;
+  const file = drop.querySelector('input');
   const setFile = f => { if (!f) return; drop.classList.add('has'); $('#dropTitle').textContent = f.name; $('#dropHint').textContent = (f.size / 1048576).toFixed(1) + ' MB · ready to send'; };
   file.addEventListener('change', () => setFile(file.files[0]));
   drop.addEventListener('dragover', e => { e.preventDefault(); drop.style.filter = 'saturate(0.95) brightness(0.95)'; });
@@ -214,11 +306,11 @@ function wire(d) {
   });
 }
 
-function openMessage(d) {
+function openMessage(d, matter) {
   const s = document.createElement('div'); s.className = 'scrim';
   s.innerHTML = `<div class="modal" data-modal role="dialog" aria-modal="true" aria-label="Message ${esc(d.partner.name)}">
     <div class="card-head" style="align-items:center"><h2 class="heading">Message ${esc(d.partner.name)}</h2><button class="btn" data-action id="x" aria-label="Close">${icon('close', 16)}</button></div>
-    <label class="field"><span>Matter</span><select class="select" data-interact>${d.matterOptions.map(o => `<option>${esc(o)}</option>`).join('')}</select></label>
+    <label class="field"><span>Matter</span><select class="select" data-interact>${d.matterOptions.map(o => `<option ${o === matter ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></label>
     <label class="field"><span>Your message</span><textarea class="input" placeholder="Ask anything about your matter" data-interact></textarea></label>
     <div><button class="btn btn-md btn-primary" data-action id="send"><span>Send message</span>${icon('arrow', 16)}</button></div></div>`;
   document.body.appendChild(s); bindInteractive(s);
