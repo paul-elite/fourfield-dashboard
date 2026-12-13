@@ -24,13 +24,13 @@ function toast(html) {
 
 // ---------- skeleton (while the "server" answers)
 function skeleton() {
-  $('#sidebar').innerHTML = `<div><div>${logo()}</div><nav class="nav">${Array.from({ length: 7 }, () => '<div class="sk" style="height:42px"></div>').join('')}</nav></div><div class="sk" style="height:167px"></div>`;
+  $('#sidebar').innerHTML = `<div><div>${logo()}</div><nav class="nav">${Array.from({ length: 7 }, () => '<div class="sk" style="height:40px"></div>').join('')}</nav></div><div class="sk" style="height:168px"></div>`;
   $('#main').innerHTML = `
-    <div class="topbar"><div class="sk" style="width:420px;height:44px"></div><div class="grow"></div><span class="spinner" style="color:var(--action-default-100)" aria-label="Loading"></span></div>
-    <div style="display:grid;gap:12px"><div class="sk" style="width:383px;height:41px"></div><div class="sk" style="width:340px;height:54px"></div></div>
-    <div class="sk" style="height:91px"></div>
-    <div class="sk" style="height:159px"></div>
-    <div class="sk" style="height:673px"></div>`;
+    <div class="topbar"><div class="sk" style="width:390px;height:48px"></div><div class="grow"></div><div class="acts"><span class="spinner" style="color:var(--action-default-100)" aria-label="Loading"></span></div></div>
+    <div style="display:grid;gap:8px"><div class="sk" style="width:384px;height:40px"></div><div class="sk" style="width:336px;height:48px"></div></div>
+    <div class="sk" style="height:96px"></div>
+    <div class="sk" style="height:144px"></div>
+    <div class="sk" style="height:672px"></div>`;
 }
 
 // ---------- render
@@ -103,7 +103,7 @@ function documents(d) {
 }
 
 function upload(d) {
-  return `<section class="card upload" id="upload"><div style="display:grid;gap:8px"><h2 class="heading" style="display:flex;gap:10px;align-items:center"><span style="color:var(--action-default-100)">${icon('document', 24)}</span>Send us a document</h2><p class="body intro">We’ll file it to the right matter and confirm within 48 hours</p></div>
+  return `<section class="card upload" id="upload"><div style="display:grid;gap:8px"><h2 class="heading" style="display:flex;gap:8px;align-items:center"><span style="color:var(--action-default-100)">${icon('document', 24)}</span>Send us a document</h2><p class="body intro">We’ll file it to the right matter and confirm within 48 hours</p></div>
     <form id="sendForm" class="upload" novalidate>
       <label class="field"><span>Matter</span><select class="select" name="matter" data-interact>${d.matterOptions.map(o => `<option>${esc(o)}</option>`).join('')}</select></label>
       <label class="field"><span>Document type</span><select class="select" name="type" data-interact>${d.typeOptions.map(o => `<option>${esc(o)}</option>`).join('')}</select></label>
@@ -114,15 +114,42 @@ function upload(d) {
     </form></section>`;
 }
 
+// ---------- 8-column, 12-row modular grid: every block spans whole rows (48px rows, 24px gutters)
+const ROW = 48, GUT = 24;
+function snapRows() {
+  const main = $('#main'); if (!main) return;
+  for (const el of main.children) {
+    if (el.classList.contains('grid-overlay')) continue;
+    el.style.gridRow = 'auto'; el.style.alignSelf = 'start';
+    const h = el.offsetHeight;
+    const n = Math.max(1, Math.ceil((h + GUT) / (ROW + GUT)));
+    el.style.gridRow = 'span ' + n; el.style.alignSelf = 'stretch';
+    if (el.classList.contains('row2')) for (const c of el.children) c.style.height = '100%';
+  }
+  drawOverlay();
+}
+function drawOverlay() {
+  const main = $('#main'); let o = main.querySelector('.grid-overlay');
+  if (!o) { o = document.createElement('div'); o.className = 'grid-overlay'; o.setAttribute('aria-hidden', 'true'); main.appendChild(o); }
+  const w = main.clientWidth - parseFloat(getComputedStyle(main).paddingLeft) - parseFloat(getComputedStyle(main).paddingRight);
+  const col = (w - GUT * 7) / 8;
+  const rows = Math.ceil((main.scrollHeight) / (ROW + GUT));
+  o.innerHTML = Array.from({ length: 8 }, (_, i) => `<i style="left:${i * (col + GUT)}px;width:${col}px"></i>`).join('') +
+    Array.from({ length: rows }, (_, r) => `<b style="top:${r * (ROW + GUT) + 12}px">${(r % 12) + 1}</b>`).join('');
+}
+addEventListener('keydown', e => { if ((e.key === 'g' || e.key === 'G') && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { document.body.classList.toggle('show-grid'); drawOverlay(); } });
+if (new URLSearchParams(location.search).has('grid')) document.body.classList.add('show-grid');
+let snapRaf; addEventListener('resize', () => { cancelAnimationFrame(snapRaf); snapRaf = requestAnimationFrame(snapRows); });
+
 function render(d) {
   $('#sidebar').innerHTML = sidebar(d);
   const hour = new Date().getHours();
   const greet = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
   $('#main').innerHTML = `
-    <div class="topbar"><label class="search" data-interact>${icon('search', 16)}<input id="q" placeholder="Search matters, documents or plot numbers" aria-label="Search"></label><div class="grow"></div>
+    <div class="topbar"><label class="search" data-interact>${icon('search', 16)}<input id="q" placeholder="Search matters, documents or plot numbers" aria-label="Search"></label><div class="grow"></div><div class="acts">
       <button class="btn btn-secondary" data-action id="msgBtn">Message ${esc(d.partner.name.split(' ')[0])} ${icon('messages', 16)}</button>
-      <button class="avatar" data-action id="avatar" title="Sign out" style="border:0">${esc(d.client.initials)}</button></div>
-    <div style="display:grid;gap:12px"><h1 class="display">${greet}, ${esc(d.client.firstName)}</h1><p class="body intro">Four matters are open. One objection needs your review before 2 March.</p></div>
+      <button class="avatar" data-action id="avatar" title="Sign out" style="border:0">${esc(d.client.initials)}</button></div></div>
+    <div style="display:grid;gap:8px"><h1 class="display">${greet}, ${esc(d.client.firstName)}</h1><p class="body intro">Four matters are open. One objection needs your review before 2 March.</p></div>
     <div class="notice">${icon('deadline', 24)}<div class="grow"><b class="label">${esc(d.notice.title)}</b><div class="body">${esc(d.notice.body)}</div></div><a href="#" class="btn btn-ghost" data-action data-mock="The notice">Read the notice ${icon('arrow', 16)}</a></div>
     <section class="card stats" id="stats">${d.stats.map(s => `<div class="stat"><span class="display tabular" data-stat='${JSON.stringify(s)}'>${s.format === 'naira-m' ? '₦' + s.value.toFixed(2) + 'm' : s.value}</span><span class="body">${esc(s.label)}</span></div>`).join('')}</section>
     ${timeline(d)}
@@ -130,6 +157,7 @@ function render(d) {
     <div class="row2">${documents(d)}${upload(d)}</div>`;
   bindInteractive();
   wire(d);
+  snapRows(); document.fonts.ready.then(snapRows);
   animate();
 }
 
@@ -167,7 +195,7 @@ function wire(d) {
   $('#avatar').addEventListener('click', () => { localStorage.removeItem('ff-name'); localStorage.removeItem('ff-session'); pageLeave('/'); });
   $('#msgBtn').addEventListener('click', () => openMessage(d));
   // search filters the table and the list
-  $('#q').addEventListener('input', e => { const q = e.target.value.toLowerCase(); document.querySelectorAll('[data-doc], .ev').forEach(n => { n.style.display = !q || n.textContent.toLowerCase().includes(q) ? '' : 'none'; }); });
+  $('#q').addEventListener('input', e => { const q = e.target.value.toLowerCase(); document.querySelectorAll('[data-doc], .ev').forEach(n => { n.style.display = !q || n.textContent.toLowerCase().includes(q) ? '' : 'none'; }); snapRows(); });
   // upload
   const drop = $('#drop'), file = drop.querySelector('input');
   const setFile = f => { if (!f) return; drop.classList.add('has'); $('#dropTitle').textContent = f.name; $('#dropHint').textContent = (f.size / 1048576).toFixed(1) + ' MB · ready to send'; };
@@ -207,6 +235,7 @@ function openMessage(d) {
 
 // ---------- boot: skeleton, then the simulated server
 skeleton();
+snapRows();
 bindAll();
 fetch('/api/dashboard?name=' + encodeURIComponent(name || ''))
   .then(r => r.json())
