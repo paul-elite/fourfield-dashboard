@@ -26,7 +26,7 @@ function toast(html) {
 function skeleton() {
   $('#sidebar').innerHTML = `<div><div>${logo()}</div><nav class="nav">${Array.from({ length: 7 }, () => '<div class="sk" style="height:40px"></div>').join('')}</nav></div><div class="sk" style="height:168px"></div>`;
   $('#main').innerHTML = `
-    <div class="topbar"><div class="sk" style="width:390px;height:48px"></div><div class="grow"></div><div class="acts"><span class="spinner" style="color:var(--action-default-100)" aria-label="Loading"></span></div></div>
+    <div class="topbar"><div class="sk search" style="height:48px"></div><div class="grow"></div><div class="acts"><span class="spinner" style="color:var(--action-default-100)" aria-label="Loading"></span></div></div>
     <div style="display:grid;gap:8px"><div class="sk" style="width:384px;height:40px"></div><div class="sk" style="width:336px;height:48px"></div></div>
     <div class="sk" style="height:96px"></div>
     <div class="sk" style="height:144px"></div>
@@ -121,7 +121,7 @@ function snapRows() {
   for (const el of main.children) {
     if (el.classList.contains('grid-overlay')) continue;
     el.style.gridRow = 'auto'; el.style.alignSelf = 'start';
-    const h = el.offsetHeight;
+    const h = el.offsetHeight + Math.min(0, parseFloat(getComputedStyle(el).marginTop) || 0);
     const n = Math.max(1, Math.ceil((h + GUT) / (ROW + GUT)));
     el.style.gridRow = 'span ' + n; el.style.alignSelf = 'stretch';
     if (el.classList.contains('row2')) for (const c of el.children) c.style.height = '100%';
