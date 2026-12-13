@@ -267,17 +267,10 @@ textarea.input { height: 144px; padding: 8px 16px; resize: vertical; }
 .evlist .ev > div:not(.d) { order: 1; } .evlist .ev .btn { order: 2; } .evlist .ev .d { order: 3; text-align: right; }
 .drop { justify-items: start; text-align: left; }
 
-/* Concentric corners: inner radius = outer radius − the gap between them.
-   Cards 32 with 24 padding → controls 8. Sign-up card 48 with 40 padding → 8. Floor of 8 for controls. */
-:root { --r-card: 32px; --r-pad: 24px; --r-control: calc(var(--r-card) - var(--r-pad)); }
-.card, .notice, .info-tab { border-radius: var(--r-card); }
+/* No rounded corners anywhere (see CLAUDE.md). */
+:root { --r-card: 0px; --r-control: 0px; }
 .card[style*="padding:0"], .msgs > .card:first-child { overflow: hidden; }
-.btn, .input, .select, .search, .avatar, .toast, .bubble, .partner, .badge, .sk { border-radius: var(--r-control); }
-.drop { border-radius: var(--r-control); }
-.check input { border-radius: 4px; }
-.modal { border-radius: var(--r-card); padding: var(--r-pad); }
-.auth-card { border-radius: 48px; }
-.stat:first-child { border-radius: var(--r-card) 0 0 var(--r-card); }
+.modal { padding: 24px; }
 
 /* documents on record: text aligns right; numbers (dates) align left */
 .documents-on-record .docs .txt { text-align: right; }
@@ -286,8 +279,27 @@ textarea.input { height: 144px; padding: 8px 16px; resize: vertical; }
 .documents-on-record .docs .doc > span:first-child { order: 2; }
 .documents-on-record .card-head { flex-direction: row-reverse; }
 
-/* info-tab: icon left and figure right on the first row, label full width below */
-.info-tab .stat { display: grid; grid-template-columns: 16px minmax(0, 1fr); grid-template-areas: 'ic val' 'lbl lbl'; column-gap: 8px; row-gap: 8px; align-items: center; }
-.info-tab .stat .stat-ic { grid-area: ic; color: var(--action-default-100); display: flex; }
-.info-tab .stat .display { grid-area: val; order: 0; justify-self: end; }
+/* info-tab: vertical, figure on top, icon + label below */
+.info-tab .stat { display: grid; grid-template-columns: 16px minmax(0, 1fr); grid-template-areas: 'val val' 'ic lbl'; column-gap: 8px; row-gap: 8px; align-items: start; align-content: start; }
+.info-tab .stat .display { grid-area: val; order: 0; justify-self: start; text-align: left; }
+.info-tab .stat .stat-ic { grid-area: ic; color: var(--action-default-100); display: flex; padding-top: 4px; }
 .info-tab .stat .stat-label { grid-area: lbl; order: 0; }
+
+/* Timeline follows the mouse */
+.tl-body { cursor: crosshair; }
+.tl-row.hl { background: var(--card-subtle-100); }
+.tl-cursor { position: absolute; top: -16px; bottom: -40px; width: 1px; background: var(--text-strong-100); opacity: 0.5; pointer-events: none; display: none; z-index: 3; }
+.tl-cursor span { position: absolute; top: -24px; left: 8px; white-space: nowrap; font: 500 16px/24px var(--sans); color: var(--text-strong-100); background: var(--card-default-100); padding: 0 8px; border-radius: var(--r-control); }
+.tl-tip { position: absolute; left: 0; top: 0; display: grid; gap: 0; padding: 8px 16px; background: var(--canvas-strong-100); color: #fff; border-radius: var(--r-control); pointer-events: none; z-index: 5; white-space: nowrap; opacity: 0; transition: opacity 150ms var(--ease); }
+.tl-tip.on { opacity: 1; }
+.tl-tip .body { color: rgba(255, 255, 255, 0.8); }
+
+/* Side nav highlight: two blobs on translateY, merged by the goo filter */
+.nav { position: relative; }
+.nav .goo { position: absolute; top: 0; bottom: 0; left: -24px; right: -24px; filter: url(#goo); pointer-events: none; overflow: hidden; }
+.nav .goo i { position: absolute; left: 0; right: 0; top: 0; height: 40px; background: var(--action-subtle-100); will-change: transform; }
+.nav a { position: relative; z-index: 1; }
+.nav a.on { background: none; }
+
+/* More light grey than dark: dark is for headings only */
+.tl-row .lbl b, .fee b, .ev b, .doc b, .thread b, .field > span, .next-inv b, .notice b, .partner .label, .check .body { color: var(--text-default-100) !important; }

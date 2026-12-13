@@ -37,7 +37,7 @@ function skeleton() {
 const NAV = [['overview', 'home', 'Overview'], ['matters', 'matters', 'Matters'], ['hearings', 'deadline', 'Hearings & deadlines'], ['documents', 'document', 'Documents'], ['messages', 'messages', 'Messages'], ['fees', 'law', 'Fees'], ['account', 'account', 'Account']];
 function sidebar(d, view) {
   const unread = (d.threads || []).filter(t => t.unread).length;
-  return `<div><nav class="nav" aria-label="Main">${NAV.map(([key, ic, label]) => `<a href="#/${key}" class="${key === view ? 'on' : ''}" data-action data-view="${key}" ${key === view ? 'aria-current="page"' : ''}>${icon(ic, 16)}<span>${esc(label)}</span>${key === 'messages' && unread ? `<span class="badge">${unread}</span>` : ''}</a>`).join('')}</nav></div>
+  return `<div><nav class="nav" aria-label="Main"><div class="goo" aria-hidden="true"><i class="ga"></i><i class="gb"></i></div>${NAV.map(([key, ic, label]) => `<a href="#/${key}" class="${key === view ? 'on' : ''}" data-action data-view="${key}" ${key === view ? 'aria-current="page"' : ''}>${icon(ic, 16)}<span>${esc(label)}</span>${key === 'messages' && unread ? `<span class="badge">${unread}</span>` : ''}</a>`).join('')}</nav></div>
   <div class="partner user-card" id="user-card" data-name="user-card"><div><div class="label">${esc(d.partner.name)}</div><div class="body">${esc(d.partner.role)}</div></div>
     <a href="tel:${d.partner.phone.replace(/\s/g, '')}" data-action>${icon('phone', 16)}<span>${esc(d.partner.phone)}</span></a>
     <a href="mailto:${esc(d.partner.email)}" data-action>${icon('mail', 16)}<span>${esc(d.partner.email)}</span></a></div>`;
@@ -70,7 +70,7 @@ function timeline(d) {
     <div class="timeline">
       <div class="tl-months">${m.map(x => `<span style="left:${x.at}%">${x.label}</span>`).join('')}</div>
       <div class="tl-body">
-        <div style="position:absolute;inset:0 0 0 var(--label)">${m.map(x => `<i class="tl-grid" style="left:${x.at}%"></i>`).join('')}<i class="tl-today" style="left:${today}%"><span>Today, ${todayLabel}</span></i></div>
+        <div class="tl-plot" style="position:absolute;inset:0 0 0 var(--label)">${m.map(x => `<i class="tl-grid" style="left:${x.at}%"></i>`).join('')}<i class="tl-today" style="left:${today}%"><span>Today, ${todayLabel}</span></i></div>
         ${rows}
       </div>
     </div>
@@ -203,7 +203,8 @@ function route(first) {
   const key = (location.hash.replace(/^#\/?/, '') || 'overview');
   const view = VIEWS[key] ? key : 'overview';
   state.view = view;
-  $('#sidebar').innerHTML = sidebar(d, view);
+  if (!$('#sidebar .goo')) $('#sidebar').innerHTML = sidebar(d, view);
+  moveGoo(view, first);
   const main = $('#main');
   const paint = () => {
     main.innerHTML = VIEWS[view](d);
@@ -220,6 +221,21 @@ function route(first) {
   setTimeout(paint, PAGE_FADE);
 }
 const PAGE_FADE = 300;
+
+// ---------- side nav: the selected highlight travels on translateY and morphs (SVG goo filter + GSAP)
+function moveGoo(view, instant) {
+  const nav = $('#sidebar .nav'); if (!nav) return;
+  const links = [...nav.querySelectorAll('a[data-view]')];
+  links.forEach(l => { const on = l.dataset.view === view; l.classList.toggle('on', on); on ? l.setAttribute('aria-current', 'page') : l.removeAttribute('aria-current'); });
+  const target = links.find(l => l.dataset.view === view); if (!target) return;
+  const y = target.offsetTop; const ga = nav.querySelector('.ga'), gb = nav.querySelector('.gb');
+  if (instant || reducedMotion() || !window.gsap) { [ga, gb].forEach(b => b.style.transform = `translateY(${y}px)`); return; }
+  const lead = durationFor(target.offsetWidth) / 1000;      // inverse-to-width timing
+  const trail = Math.min(0.333, lead * 1.45);                // micro-interaction cap
+  gsap.killTweensOf([ga, gb]);
+  gsap.to(ga, { y, duration: lead, ease: GSAP_EASE });
+  gsap.to(gb, { y, duration: trail, ease: GSAP_EASE });
+}
 addEventListener('hashchange', () => route(false));
 
 // ---------- GSAP: charts and counters animate in; cards only fade (cards never move)
@@ -255,7 +271,38 @@ function wireTop(d) {
   $('#q').addEventListener('input', e => { const q = e.target.value.toLowerCase(); document.querySelectorAll('#main [data-doc], #main .ev, #main [data-search]').forEach(n => { n.style.display = !q || n.textContent.toLowerCase().includes(q) ? '' : 'none'; }); snapRows(); });
 }
 
+// ---------- timeline follows the mouse
+function wireTimeline(d) {
+  const body = $('#main .tl-body'); if (!body) return;
+  const plot = body.querySelector('.tl-plot'); const r = d.range;
+  const cur = document.createElement('i'); cur.className = 'tl-cursor'; cur.innerHTML = '<span></span>'; plot.appendChild(cur);
+  const tip = document.createElement('div'); tip.className = 'tl-tip'; tip.setAttribute('role', 'status'); body.appendChild(tip);
+  const rows = [...body.querySelectorAll('.tl-row')];
+  const fmt = t => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  const day = 864e5;
+  const hide = () => { cur.style.display = 'none'; tip.classList.remove('on'); rows.forEach(x => x.classList.remove('hl')); };
+  body.addEventListener('pointerleave', hide);
+  body.addEventListener('pointermove', e => {
+    const pr = plot.getBoundingClientRect(), br = body.getBoundingClientRect();
+    const x = e.clientX - pr.left; if (x < 0 || x > pr.width) return hide();
+    const t = D(r.from).getTime() + (x / pr.width) * (D(r.to) - D(r.from));
+    cur.style.display = 'block'; cur.style.left = x + 'px'; cur.firstChild.textContent = fmt(t);
+    const i = rows.findIndex(row => { const rr = row.getBoundingClientRect(); return e.clientY >= rr.top && e.clientY < rr.bottom; });
+    rows.forEach((row, k) => row.classList.toggle('hl', k === i));
+    if (i < 0) { tip.classList.remove('on'); return; }
+    const m = d.matters[i]; const today = D(d.today).getTime();
+    const status = t < D(m.start) ? 'Not started yet' : t > D(m.end) ? 'Expected to be closed' : t <= today ? 'In progress' : 'Planned';
+    const marks = [...m.done.map(s => ['Step done', s]), ...m.upcoming.map(s => ['Next step', s]), ...(m.deadline ? [['Deadline', m.deadline]] : [])];
+    const near = marks.map(([k, s]) => [k, s, Math.abs(D(s) - t)]).sort((a, b) => a[2] - b[2])[0];
+    tip.innerHTML = `<b class="label">${esc(m.title)}</b><span class="body">${fmt(t)} · ${status}</span>${near && near[2] < 10 * day ? `<span class="body">${near[0]} · ${fmt(D(near[1]))}</span>` : ''}`;
+    let tx = e.clientX - br.left + 16; const ty = rows[i].getBoundingClientRect().bottom - br.top + 8;
+    tip.classList.add('on'); if (tx + tip.offsetWidth > br.width) tx = e.clientX - br.left - tip.offsetWidth - 16;
+    tip.style.transform = `translate(${tx}px, ${ty}px)`;
+  });
+}
+
 function wireView(d) {
+  wireTimeline(d);
   document.querySelectorAll('#main [data-go]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); location.hash = '#/' + a.dataset.go; }));
   document.querySelectorAll('#main [data-mock]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); toast(`${icon('check', 16)} ${esc(a.dataset.mock)}`); }));
   document.querySelectorAll('#main [data-review]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); toast(`Opening “${esc(b.dataset.review)}” for your review (mock)`); }));
