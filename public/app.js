@@ -104,7 +104,7 @@ function documents(d) {
 }
 
 function upload(d) {
-  return `<section class="card upload" id="upload"><div style="display:grid;gap:8px"><h2 class="heading" style="display:flex;gap:8px;align-items:center"><span style="color:var(--action-default-100)">${icon('document', 24)}</span>Send us a document</h2><p class="body intro">We’ll file it to the right matter and confirm within 48 hours</p></div>
+  return `<section class="card upload send-us-a-document" id="send-us-a-document" data-name="send us a document"><div style="display:grid;gap:8px"><h2 class="heading" style="display:flex;gap:8px;align-items:center"><span style="color:var(--action-default-100)">${icon('document', 24)}</span>Send us a document</h2><p class="body intro">We’ll file it to the right matter and confirm within 48 hours</p></div>
     <form id="sendForm" class="upload" novalidate>
       <label class="field"><span>Matter</span><select class="select" name="matter" data-interact>${d.matterOptions.map(o => `<option>${esc(o)}</option>`).join('')}</select></label>
       <label class="field"><span>Document type</span><select class="select" name="type" data-interact>${d.typeOptions.map(o => `<option>${esc(o)}</option>`).join('')}</select></label>
@@ -119,13 +119,19 @@ function upload(d) {
 const ROW = 48, GUT = 24;
 function snapRows() {
   const main = $('#main'); if (!main) return;
+  const g = main.querySelector(':scope > .greeting'); if (g && g.nextElementSibling) g.nextElementSibling.style.marginTop = '';
   for (const el of main.children) {
     if (el.classList.contains('grid-overlay')) continue;
     el.style.gridRow = 'auto'; el.style.alignSelf = 'start';
     const h = el.offsetHeight + Math.min(0, parseFloat(getComputedStyle(el).marginTop) || 0);
     const n = Math.max(1, Math.ceil((h + GUT) / (ROW + GUT)));
-    el.style.gridRow = 'span ' + n; el.style.alignSelf = el.classList.contains('ad-div') ? 'start' : 'stretch';
+    el.style.gridRow = 'span ' + n; el.style.alignSelf = (el.classList.contains('ad-div') || el.classList.contains('info-tab')) ? 'start' : 'stretch';
     if (el.classList.contains('row2')) for (const c of el.children) c.style.height = '100%';
+    if (el.classList.contains('greeting') && el.nextElementSibling) {
+      // the gap from the greeting to the next block is cut by two-thirds (≈68 → 24px)
+      const gapNow = n * (ROW + GUT) - GUT - h + GUT;
+      el.nextElementSibling.style.marginTop = -(gapNow - 24) + 'px';
+    }
   }
   drawOverlay();
 }
@@ -273,6 +279,16 @@ function animate() {
   });
 }
 
+// ---------- chat: message squares rise on translateY from beneath the composer
+function riseFromComposer(els, stagger = 0) {
+  const form = $('#replyForm'); if (!form || !window.gsap || reducedMotion()) return;
+  const floor = form.getBoundingClientRect().bottom;
+  [].concat(els).forEach((el, i) => {
+    const r = el.getBoundingClientRect(); const dy = Math.max(0, floor - r.top);
+    gsap.fromTo(el, { y: dy, opacity: 0 }, { y: 0, opacity: 1, duration: durationFor(r.width) / 1000, ease: GSAP_EASE, delay: i * stagger });
+  });
+}
+
 // ---------- interactions
 function wireTop(d) {
   $('#avatar').addEventListener('click', () => { localStorage.removeItem('ff-name'); localStorage.removeItem('ff-session'); pageLeave('/'); });
@@ -326,14 +342,15 @@ function wireView(d) {
     toast(`${icon('check', 16)} Test payment recorded. Receipt ${esc(r.receipt)}`); route(false);
   }));
   const reply = $('#replyForm');
+  if (reply) requestAnimationFrame(() => riseFromComposer([...document.querySelectorAll('#bubbles .bubble')], 0.06));
   if (reply) reply.addEventListener('submit', async e => {
     e.preventDefault(); const ta = reply.querySelector('textarea'); const text = ta.value.trim(); if (!text) return;
     const t = d.threads.find(x => x.id === state.thread); const box = $('#bubbles');
-    const mine = { me: true, at: 'Sending…', text }; t.messages.push(mine); box.insertAdjacentHTML('beforeend', bubble(mine)); ta.value = ''; snapRows();
+    const mine = { me: true, at: 'Sending…', text }; t.messages.push(mine); box.insertAdjacentHTML('beforeend', bubble(mine)); ta.value = ''; snapRows(); riseFromComposer(box.lastElementChild);
     await fetch('/api/messages', { method: 'POST' }).catch(() => {}); mine.at = 'Just now'; box.lastElementChild.querySelector('.at').textContent = 'Just now';
-    box.insertAdjacentHTML('beforeend', `<div class="bubble typing" id="typing"><span class="spinner"></span><span class="body">${esc(t.from.split(' ')[0])} is writing</span></div>`); snapRows();
+    box.insertAdjacentHTML('beforeend', `<div class="bubble typing" id="typing"><span class="spinner"></span><span class="body">${esc(t.from.split(' ')[0])} is writing</span></div>`); snapRows(); riseFromComposer(box.lastElementChild);
     const r = await fetch('/api/messages/reply').then(x => x.json()).catch(() => ({ at: 'Just now', text: 'Thanks, noted.' }));
-    $('#typing')?.remove(); const theirs = { me: false, at: r.at, text: r.text }; t.messages.push(theirs); box.insertAdjacentHTML('beforeend', bubble(theirs)); snapRows();
+    $('#typing')?.remove(); const theirs = { me: false, at: r.at, text: r.text }; t.messages.push(theirs); box.insertAdjacentHTML('beforeend', bubble(theirs)); snapRows(); riseFromComposer(box.lastElementChild);
   });
   const acc = $('#accountForm');
   if (acc) {

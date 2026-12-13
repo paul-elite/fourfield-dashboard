@@ -334,3 +334,17 @@ textarea.input { height: 144px; padding: 8px 16px; resize: vertical; }
 
 /* greeting: 4px between heading and intro, never stretched by row snapping */
 .greeting { align-content: start; }
+
+/* chat: squares rise from behind the composer */
+.convo { overflow: hidden; }
+.convo .reply { position: relative; z-index: 2; background: var(--card-default-100); box-shadow: 0 -24px 0 var(--card-default-100); }
+.bubble { will-change: transform; }
+
+/* info-tab padding: top 16, bottom 24 */
+.info-tab .stat { padding-top: 16px; padding-bottom: 24px; }
+
+/* Card headers: the heading area sits on a light grey band, demarcated from the content below */
+.card > :first-child:has(.heading), .card > .heading:first-child, .card > form > .heading:first-child {
+  margin: -24px -24px 0; padding: 16px 24px; background: var(--canvas-default-100); box-shadow: 0 1px 0 var(--border-subtle-100);
+}
+.card > :first-child:has(.heading) .heading + .body { margin-top: 4px; }
