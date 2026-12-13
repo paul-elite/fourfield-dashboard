@@ -94,7 +94,7 @@ function coming(d) {
 }
 
 function documents(d) {
-  return `<section class="card" id="documents"><div class="card-head" style="align-items:center"><h2 class="heading">Documents on record</h2><a href="#" class="btn btn-secondary" data-action data-go="documents">All documents</a></div>
+  return `<section class="card documents-on-record" id="documents-on-record" data-name="documents on record"><div class="card-head" style="align-items:center"><h2 class="heading">Documents on record</h2><a href="#" class="btn btn-secondary" data-action data-go="documents">All documents</a></div>
     <table class="docs"><colgroup><col style="width:46%"><col style="width:24%"><col style="width:30%"></colgroup>
       <thead><tr><th class="txt">Document</th><th class="num">Added</th><th class="txt">Status</th></tr></thead>
       <tbody>${d.documents.map(x => `<tr data-interact data-doc="${esc(x.title)}" tabindex="0">
@@ -124,7 +124,7 @@ function snapRows() {
     el.style.gridRow = 'auto'; el.style.alignSelf = 'start';
     const h = el.offsetHeight + Math.min(0, parseFloat(getComputedStyle(el).marginTop) || 0);
     const n = Math.max(1, Math.ceil((h + GUT) / (ROW + GUT)));
-    el.style.gridRow = 'span ' + n; el.style.alignSelf = 'stretch';
+    el.style.gridRow = 'span ' + n; el.style.alignSelf = el.classList.contains('ad-div') ? 'start' : 'stretch';
     if (el.classList.contains('row2')) for (const c of el.children) c.style.height = '100%';
   }
   drawOverlay();
@@ -148,7 +148,7 @@ const VIEWS = {
     const hour = new Date().getHours(); const greet = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
     return `<div style="display:grid;gap:8px"><h1 class="heading">${greet}, ${esc(d.client.firstName)}</h1><p class="body intro">Four matters are open. One objection needs your review before 2 March.</p></div>
     <div class="notice ad-div" id="ad-div" data-name="ad-div">${icon('deadline', 24)}<div class="grow"><b class="label">${esc(d.notice.title)}</b><div class="body">${esc(d.notice.body)}</div></div><a href="#/hearings" class="btn btn-primary" data-action data-go="hearings">Read the notice</a></div>
-    <section class="card stats info-tab" id="info-tab" data-name="info-tab">${d.stats.map(s => `<div class="stat"><span class="display tabular" data-stat='${JSON.stringify(s)}'>${s.format === 'naira-m' ? '₦' + s.value.toFixed(2) + 'm' : s.value}</span><span class="body">${esc(s.label)}</span></div>`).join('')}</section>
+    <section class="card stats info-tab" id="info-tab" data-name="info-tab">${d.stats.map(s => `<div class="stat"><span class="display tabular" data-stat='${JSON.stringify(s)}'>${s.format === 'naira-m' ? '₦' + s.value.toFixed(2) + 'm' : s.value}</span><span class="stat-ic">${icon(s.icon || 'document', 16)}</span><span class="body stat-label">${esc(s.label)}</span></div>`).join('')}</section>
     ${timeline(d)}
     <div class="row2">${fees(d)}${coming(d)}</div>
     <div class="row2">${documents(d)}${upload(d)}</div>`;

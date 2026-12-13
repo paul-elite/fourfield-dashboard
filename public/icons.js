@@ -12,6 +12,7 @@ const B = {
   mail: '<path d="M22 7 L13.009 12.727 L11 12.727 L2 7"/><rect x="2" y="4" width="20" height="16"/>',
   chevron: '<path d="M9 18 L15 12 L9 6"/>',
   arrow: '<path d="M5 12 L19 12"/><path d="M12 5 L19 12 L12 19"/>',
+  calendar: '<path d="M8 2 L8 5"/><path d="M16 2 L16 5"/><rect x="3" y="3" width="18" height="18"/><path d="M3 9 L21 9"/>',
   check: '<path d="M20 6 L9 17 L4 12"/>',
   close: '<path d="M6 6 L18 18"/><path d="M18 6 L6 18"/>',
 };

@@ -11,10 +11,10 @@ const DASHBOARD = (name) => ({
   unread: 2,
   notice: { title: 'Objection due 14 March 2027', body: 'Plot 118, Kuje. We’ll have the draft ready for you by 2 March' },
   stats: [
-    { value: 4, format: 'int', label: 'matters open, one partner each' },
-    { value: 1.62, format: 'naira-m', label: 'billed of ₦2.40m quoted' },
-    { value: '3 Feb', format: 'text', label: 'next hearing, Federal High Court' },
-    { value: 11, format: 'int', label: 'documents on record' },
+    { value: 4, format: 'int', label: 'matters open, one partner each', icon: 'matters' },
+    { value: 1.62, format: 'naira-m', label: 'billed of ₦2.40m quoted', icon: 'law' },
+    { value: '3 Feb', format: 'text', label: 'next hearing, Federal High Court', icon: 'calendar' },
+    { value: 11, format: 'int', label: 'documents on record', icon: 'document' },
   ],
   range: { from: '2026-10-01', to: '2027-05-31' },
   matters: [
