@@ -279,10 +279,10 @@ textarea.input { height: 144px; padding: 8px 16px; resize: vertical; }
 .documents-on-record .docs .doc > span:first-child { order: 2; }
 .documents-on-record .card-head { flex-direction: row-reverse; }
 
-/* info-tab: vertical, figure on top, icon + label below */
-.info-tab .stat { display: grid; grid-template-columns: 16px minmax(0, 1fr); grid-template-areas: 'val val' 'ic lbl'; column-gap: 8px; row-gap: 8px; align-items: start; align-content: start; }
+/* info-tab: icon, space, figure, description (24px icon: it sits with the 36px figure) */
+.info-tab .stat { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: 'ic' 'val' 'lbl'; row-gap: 8px; align-content: start; }
+.info-tab .stat .stat-ic { grid-area: ic; color: var(--action-default-100); display: flex; margin-bottom: 16px; }
 .info-tab .stat .display { grid-area: val; order: 0; justify-self: start; text-align: left; }
-.info-tab .stat .stat-ic { grid-area: ic; color: var(--action-default-100); display: flex; padding-top: 4px; }
 .info-tab .stat .stat-label { grid-area: lbl; order: 0; }
 
 /* Timeline follows the mouse */
@@ -303,3 +303,7 @@ textarea.input { height: 144px; padding: 8px 16px; resize: vertical; }
 
 /* More light grey than dark: dark is for headings only */
 .tl-row .lbl b, .fee b, .ev b, .doc b, .thread b, .field > span, .next-inv b, .notice b, .partner .label, .check .body { color: var(--text-default-100) !important; }
+
+/* ad-div: 3½ layout columns (4 columns minus half a column) */
+.main > .notice { justify-self: start; width: calc(100% - (100% - 72px) / 8); }
+@media (max-width: 860px) { .main > .notice { width: auto; justify-self: stretch; } }
