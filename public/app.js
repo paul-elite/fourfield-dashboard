@@ -146,9 +146,8 @@ const head = (title, intro) => `<div style="display:grid;gap:8px"><h1 class="dis
 const VIEWS = {
   overview: d => {
     const hour = new Date().getHours(); const greet = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
-    return `<div style="display:grid;gap:8px"><h1 class="heading">${greet}, ${esc(d.client.firstName)}</h1><p class="body intro">Four matters are open. One objection needs your review before 2 March.</p></div>
-    <div class="notice ad-div" id="ad-div" data-name="ad-div">${icon('deadline', 24)}<div class="grow"><b class="label">${esc(d.notice.title)}</b><div class="body">${esc(d.notice.body)}</div></div><a href="#/hearings" class="btn btn-primary" data-action data-go="hearings">Read the notice</a></div>
-    <section class="card stats info-tab" id="info-tab" data-name="info-tab">${d.stats.map(s => `<div class="stat"><span class="display tabular" data-stat='${JSON.stringify(s)}'>${s.format === 'naira-m' ? '₦' + s.value.toFixed(2) + 'm' : s.value}</span><span class="stat-ic">${icon(s.icon || 'document', 24)}</span><span class="body stat-label">${esc(s.label)}</span></div>`).join('')}</section>
+    return `<div class="greeting" style="display:grid;gap:4px"><h1 class="heading">${greet}, ${esc(d.client.firstName)}</h1><p class="body intro">Four matters are open. One objection needs your review before 2 March.</p></div>
+    <section class="card stats info-tab" id="info-tab" data-name="info-tab">${d.stats.map(s => `<div class="stat"><span class="display tabular" data-stat='${JSON.stringify(s)}'>${s.format === 'naira-m' ? '₦' + s.value.toFixed(2) + 'm' : s.value}</span><span class="stat-ic">${icon(s.icon || 'document', 36)}</span><span class="body stat-label">${esc(s.label)}</span></div>`).join('')}</section>
     ${timeline(d)}
     <div class="row2">${fees(d)}${coming(d)}</div>
     <div class="row2">${documents(d)}${upload(d)}</div>`;
@@ -162,7 +161,6 @@ const VIEWS = {
         <div class="labels" style="display:flex;justify-content:space-between"><span class="body">Billed</span><span class="body tabular">${f.billed ? naira(f.billed) + ' of ' + naira(f.quoted) : '—'}</span></div>
         <div class="btns"><button class="btn btn-primary" data-action data-compose="${esc(m.title)}">Message about this</button><a href="#/documents" class="btn btn-secondary" data-action data-go="documents">Documents</a></div></section>`; }).join('')}</div>`,
   hearings: d => `${head('Hearings & deadlines', 'Everything with a date on it, in order. Add any of them to your calendar.')}
-    <div class="notice ad-div" data-name="ad-div">${icon('deadline', 24)}<div class="grow"><b class="label">${esc(d.notice.title)}</b><div class="body">${esc(d.notice.body)}</div></div><button class="btn btn-primary" data-action data-mock="Calendar invite for the objection deadline sent">Add to calendar</button></div>
     <section class="card"><div class="evlist">${d.events.map(e => `<div class="ev" data-interact data-search><div class="d"><b class="tabular">${e.day}</b><span class="subtle">${e.month}</span></div><div><b>${esc(e.title)}</b><div class="body">${esc(e.body)}</div></div><button class="btn btn-secondary" data-action data-mock="Added “${esc(e.title)}” to your calendar">Add to calendar</button></div>`).join('')}</div></section>`,
   documents: d => `${head('Documents', 'Everything on record across your matters, and a place to send us new ones.')}<div class="row2">${documents(d).replace(/<a href="#\/documents"[^>]*>All documents<\/a>/, '')}${upload(d)}</div>`,
   messages: d => { const t = d.threads.find(x => x.id === state.thread) || d.threads[0]; state.thread = t.id;
@@ -189,9 +187,20 @@ const VIEWS = {
 const bubble = m => `<div class="bubble ${m.me ? 'me' : ''}"><div class="body" style="color:inherit">${esc(m.text)}</div><span class="body at">${esc(m.at)}</span></div>`;
 const state = { view: 'overview', thread: null, data: null };
 
+function banner(d) {
+  const el = $('#banner'); if (!el) return;
+  const n = d.notice;
+  if (!n || n.kind !== 'official' || sessionStorage.getItem('ff-banner-closed') === n.title) { el.hidden = true; el.innerHTML = ''; return; }
+  el.hidden = false;
+  el.innerHTML = `<div class="banner-in">${icon('deadline', 16)}<p class="body"><b class="label">${esc(n.title)}</b> · ${esc(n.body)}</p><button class="btn btn-primary" data-action data-notice>Read the notice</button><button class="btn" data-action id="bannerX" aria-label="Dismiss">${icon('close', 16)}</button></div>`;
+  bindInteractive(el);
+  el.querySelector('[data-notice]').addEventListener('click', () => openNotice(d));
+  el.querySelector('#bannerX').addEventListener('click', () => { sessionStorage.setItem('ff-banner-closed', n.title); el.hidden = true; snapRows(); });
+}
+
 function render(d) {
   state.data = d;
-  $('#topnav').innerHTML = `<div class="brand">${logo()}</div><div class="topbar"><label class="search" data-interact>${icon('search', 16)}<input id="q" placeholder="Search matters, documents or plot numbers" aria-label="Search"></label><div class="acts">
+  $('#topnav').innerHTML = `<div class="brand">${logo()}</div><div class="topbar"><label class="search" data-interact>${icon('search', 16)}<input id="q" placeholder="Search matters or documents" aria-label="Search"></label><div class="acts">
       <button class="btn btn-primary" data-action id="msgBtn">Message ${esc(d.partner.name.split(' ')[0])} ${icon('messages', 16)}</button>
       <button class="avatar" data-action id="avatar" title="Sign out" style="border:0">${esc(d.client.initials)}</button></div></div>`;
   wireTop(d);
@@ -303,6 +312,7 @@ function wireTimeline(d) {
 
 function wireView(d) {
   wireTimeline(d);
+  document.querySelectorAll('#main [data-notice]').forEach(b => b.addEventListener('click', () => openNotice(d)));
   document.querySelectorAll('#main [data-go]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); location.hash = '#/' + a.dataset.go; }));
   document.querySelectorAll('#main [data-mock]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); toast(`${icon('check', 16)} ${esc(a.dataset.mock)}`); }));
   document.querySelectorAll('#main [data-review]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); toast(`Opening “${esc(b.dataset.review)}” for your review (mock)`); }));
@@ -353,6 +363,27 @@ function wireView(d) {
   });
 }
 
+function openNotice(d) {
+  const s = document.createElement('div'); s.className = 'scrim';
+  const rows = [['Objection deadline', '14 Mar 2027'], ['Draft ready for your review', '2 Mar 2027'], ['Filing closes', '16:00']];
+  s.innerHTML = `<div class="modal" data-modal role="dialog" aria-modal="true" aria-labelledby="nt">
+    <div class="card-head" style="align-items:center"><h2 class="heading" id="nt">${esc(d.notice.title)}</h2><button class="btn" data-action id="x" aria-label="Close">${icon('close', 16)}</button></div>
+    <p class="body">A neighbouring claim has been registered against Plot 118, Kuje. To protect your title we will file an objection with the Abuja Geographic Information Systems office before the deadline.</p>
+    <div>${rows.map(([k, v]) => `<div class="kv"><span class="body">${k}</span><span class="body tabular">${v}</span></div>`).join('')}</div>
+    <p class="body">We’ll have the draft ready for you by 2 March. You only need to read and approve it; we handle the filing.</p>
+    <div class="btns"><button class="btn btn-md btn-primary" data-action id="cal">Add to calendar</button><button class="btn btn-md btn-secondary" data-action id="ask">Message Adaeze</button></div></div>`;
+  document.body.appendChild(s); bindInteractive(s);
+  requestAnimationFrame(() => s.classList.add('on'));
+  const close = () => { s.classList.remove('on'); setTimeout(() => s.remove(), 250); removeEventListener('keydown', onKey); };
+  const onKey = e => { if (e.key === 'Escape') close(); };
+  addEventListener('keydown', onKey);
+  s.addEventListener('click', e => { if (e.target === s) close(); });
+  s.querySelector('#x').addEventListener('click', close);
+  s.querySelector('#cal').addEventListener('click', () => { close(); toast(`${icon('check', 16)} Objection deadline added to your calendar`); });
+  s.querySelector('#ask').addEventListener('click', () => { close(); setTimeout(() => openMessage(d, 'Perfection of title, Plot 118'), 270); });
+  setTimeout(() => s.querySelector('#x').focus(), 50);
+}
+
 function openMessage(d, matter) {
   const s = document.createElement('div'); s.className = 'scrim';
   s.innerHTML = `<div class="modal" data-modal role="dialog" aria-modal="true" aria-label="Message ${esc(d.partner.name)}">
@@ -362,7 +393,7 @@ function openMessage(d, matter) {
     <div><button class="btn btn-md btn-primary" data-action id="send"><span>Send message</span>${icon('arrow', 16)}</button></div></div>`;
   document.body.appendChild(s); bindInteractive(s);
   requestAnimationFrame(() => s.classList.add('on'));
-  const close = () => { s.classList.remove('on'); setTimeout(() => s.remove(), 400); };
+  const close = () => { s.classList.remove('on'); setTimeout(() => s.remove(), 250); };
   s.addEventListener('click', e => { if (e.target === s) close(); });
   s.querySelector('#x').addEventListener('click', close);
   addEventListener('keydown', function esc_(e) { if (e.key === 'Escape') { close(); removeEventListener('keydown', esc_); } });

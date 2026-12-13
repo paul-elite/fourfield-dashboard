@@ -16,7 +16,7 @@ const B = {
   check: '<path d="M20 6 L9 17 L4 12"/>',
   close: '<path d="M6 6 L18 18"/><path d="M18 6 L6 18"/>',
 };
-export const icon = (name, size = 16, cls = '') => `<svg class="ic ic-${size} ${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${size === 16 ? 1.875 : 1.5}" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><g transform="translate(1.125 0) skewX(-5.36)">${B[name]}</g></svg>`;
+export const icon = (name, size = 16, cls = '') => `<svg class="ic ic-${size} ${cls}" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${size === 16 ? 1.875 : +(36 / size).toFixed(3)}" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><g transform="translate(1.125 0) skewX(-5.36)">${B[name]}</g></svg>`;
 export const mark = (size = 44) => `<svg width="${size}" height="${Math.round(size * 40 / 44)}" viewBox="0 0 88 80" fill="none" aria-hidden="true"><g stroke="#0088FF" stroke-width="4" stroke-linejoin="miter">
   <path d="M5 2 L37 2 L34 34 L2 34 Z"/><path d="M51 2 L83 2 L80 34 L48 34 Z" fill="#9CDBF0"/><path d="M5 44 L37 44 L34 76 L2 76 Z"/><path d="M51 44 L83 44 L80 76 L48 76 Z"/></g></svg>`;
 export const logo = () => `<a class="logo" href="/app" data-action>${mark(40)}<span><b>Fourfield</b><small><i>Land</i><i>Agriculture</i><i>Law</i></small></span></a>`;

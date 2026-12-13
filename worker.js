@@ -9,7 +9,7 @@ const DASHBOARD = (name) => ({
   today: '2026-12-12',
   partner: { name: 'Adaeze Nwosu', role: 'Partner, Land & title', phone: '+234 803 000 4471', email: 'adaeze@fourfield.law' },
   unread: 2,
-  notice: { title: 'Objection due 14 March 2027', body: 'Plot 118, Kuje. We’ll have the draft ready for you by 2 March' },
+  notice: { kind: 'official', title: 'Objection due 14 March 2027', body: 'Plot 118, Kuje. We’ll have the draft ready for you by 2 March' },
   stats: [
     { value: 4, format: 'int', label: 'matters open, one partner each', icon: 'matters' },
     { value: 1.62, format: 'naira-m', label: 'billed of ₦2.40m quoted', icon: 'law' },

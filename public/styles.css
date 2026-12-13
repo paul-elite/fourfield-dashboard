@@ -184,9 +184,9 @@ table.docs { width: 100%; border-collapse: collapse; table-layout: fixed; margin
 .toast.on { opacity: 1; }
 
 /* Modal: the one large surface allowed to move */
-.scrim { position: fixed; inset: 0; background: rgba(10, 22, 38, 0.4); display: grid; place-items: center; opacity: 0; transition: opacity 400ms var(--ease); z-index: 50; }
+.scrim { position: fixed; inset: 0; background: rgba(10, 22, 38, 0.4); display: grid; place-items: center; opacity: 0; transition: opacity 250ms var(--ease); z-index: 50; }
 .scrim.on { opacity: 1; }
-.modal { width: min(520px, calc(100vw - 32px)); background: var(--card-default-100); box-shadow: var(--raised); padding: 32px; display: grid; gap: 24px; transform: scale(0.95); transition: transform 400ms var(--ease); }
+.modal { width: min(520px, calc(100vw - 32px)); background: var(--card-default-100); box-shadow: var(--raised); padding: 32px; display: grid; gap: 24px; transform: scale(0.95); transition: transform 250ms var(--ease); }
 .scrim.on .modal { transform: scale(1); }
 textarea.input { height: 144px; padding: 8px 16px; resize: vertical; }
 
@@ -272,16 +272,14 @@ textarea.input { height: 144px; padding: 8px 16px; resize: vertical; }
 .card[style*="padding:0"], .msgs > .card:first-child { overflow: hidden; }
 .modal { padding: 24px; }
 
-/* documents on record: text aligns right; numbers (dates) align left */
-.documents-on-record .docs .txt { text-align: right; }
-.documents-on-record .docs .num { text-align: left; }
-.documents-on-record .docs .doc { justify-content: flex-end; }
-.documents-on-record .docs .doc > span:first-child { order: 2; }
-.documents-on-record .card-head { flex-direction: row-reverse; }
+/* documents on record: everything aligns left (user, 2026-12-13) */
+.documents-on-record .docs .txt, .documents-on-record .docs .num, .documents-on-record .docs th { text-align: left; }
+.documents-on-record .docs .doc { justify-content: flex-start; }
 
 /* info-tab: icon, space, figure, description (24px icon: it sits with the 36px figure) */
 .info-tab .stat { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: 'ic' 'val' 'lbl'; row-gap: 8px; align-content: start; }
-.info-tab .stat .stat-ic { grid-area: ic; color: var(--action-default-100); display: flex; margin-bottom: 16px; }
+.info-tab .stat { padding-top: 40px; }
+.info-tab .stat .stat-ic { grid-area: ic; color: var(--action-default-100); display: flex; margin-bottom: 40px; }
 .info-tab .stat .display { grid-area: val; order: 0; justify-self: start; text-align: left; }
 .info-tab .stat .stat-label { grid-area: lbl; order: 0; }
 
@@ -309,4 +307,27 @@ textarea.input { height: 144px; padding: 8px 16px; resize: vertical; }
 @media (max-width: 860px) { .main > .notice { width: auto; justify-self: stretch; } }
 
 /* Top bar search: small, fixed width */
-.topbar .search { flex: 0 1 336px; height: 40px; margin-right: auto; }
+.topbar .search { flex: 0 1 384px; height: 40px; margin-right: auto; }
+
+/* key/value rows in the notice pop-up: text left, figures right */
+.kv { display: flex; justify-content: space-between; gap: 24px; padding: 8px 0; box-shadow: 0 -1px 0 var(--border-subtle-100); }
+.kv .tabular { color: var(--text-strong-100); }
+
+/* ad-div is now a banner: off the page content, under the top bar, official notices only */
+.app { grid-template-rows: auto 1fr; }
+.sidebar { grid-row: 1 / span 2; }
+.main { grid-column: 2; grid-row: 2; }
+.banner { grid-column: 2; grid-row: 1; position: sticky; top: 80px; z-index: 25; background: var(--notice-subtle-100); box-shadow: inset 4px 0 0 var(--notice-strong-100), 0 0.5px 0 var(--elevation-default-15); }
+.banner[hidden] { display: none; }
+.banner-in { display: flex; align-items: center; gap: 16px; padding: 0 48px; min-height: 48px; }
+.banner-in > .ic { color: var(--feedback-danger-strong-100); }
+.banner-in p { flex: 1; min-width: 0; }
+.banner-in .label { color: var(--text-strong-100); }
+@media (max-width: 860px) { .banner { grid-column: 1; } .main { grid-column: 1; } .banner-in { padding: 8px 16px; } }
+
+/* Navs: 100 heavier (top 200→300, 300→400; side 300→400, 200→300), icons redrawn at a 1.5px line to match */
+.topbar .search input, .topbar .search input::placeholder { font-weight: 300; }
+.topbar .btn, .topbar .avatar { font-weight: 400; }
+.sidebar .nav a, .sidebar .nav .badge, .sidebar .partner .label { font-weight: 400; }
+.sidebar .partner .body, .sidebar .partner a { font-weight: 300; }
+.topbar .ic-16, .sidebar .ic-16 { stroke-width: 2.25; }
