@@ -331,3 +331,6 @@ textarea.input { height: 144px; padding: 8px 16px; resize: vertical; }
 .sidebar .nav a, .sidebar .nav .badge, .sidebar .partner .label { font-weight: 400; }
 .sidebar .partner .body, .sidebar .partner a { font-weight: 300; }
 .topbar .ic-16, .sidebar .ic-16 { stroke-width: 2.25; }
+
+/* greeting: 4px between heading and intro, never stretched by row snapping */
+.greeting { align-content: start; }
