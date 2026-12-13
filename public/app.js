@@ -24,9 +24,9 @@ function toast(html) {
 
 // ---------- skeleton (while the "server" answers)
 function skeleton() {
-  $('#sidebar').innerHTML = `<div><div>${logo()}</div><nav class="nav">${Array.from({ length: 7 }, () => '<div class="sk" style="height:40px"></div>').join('')}</nav></div><div class="sk" style="height:168px"></div>`;
+  $('#topnav').innerHTML = `<div class="brand">${logo()}</div><div class="topbar"><div class="sk search" style="height:48px"></div><div class="acts"><span class="spinner" style="color:var(--action-default-100)" aria-label="Loading"></span></div></div>`;
+  $('#sidebar').innerHTML = `<div><nav class="nav">${Array.from({ length: 7 }, () => '<div class="sk" style="height:40px"></div>').join('')}</nav></div><div class="sk" style="height:168px"></div>`;
   $('#main').innerHTML = `
-    <div class="topbar"><div class="sk search" style="height:48px"></div><div class="grow"></div><div class="acts"><span class="spinner" style="color:var(--action-default-100)" aria-label="Loading"></span></div></div>
     <div style="display:grid;gap:8px"><div class="sk" style="width:384px;height:40px"></div><div class="sk" style="width:336px;height:48px"></div></div>
     <div class="sk" style="height:96px"></div>
     <div class="sk" style="height:144px"></div>
@@ -36,7 +36,7 @@ function skeleton() {
 // ---------- render
 function sidebar(d) {
   const items = [['home', 'Overview', true], ['matters', 'Matters'], ['deadline', 'Hearings & deadlines'], ['document', 'Documents'], ['messages', 'Messages', false, d.unread], ['law', 'Fees'], ['account', 'Account']];
-  return `<div><div>${logo()}</div><nav class="nav" aria-label="Main">${items.map(([ic, label, on, badge]) => `<a href="#" class="${on ? 'on' : ''}" data-action data-nav="${esc(label)}">${icon(ic, 16)}<span>${esc(label)}</span>${badge ? `<span class="badge">${badge}</span>` : ''}</a>`).join('')}</nav></div>
+  return `<div><nav class="nav" aria-label="Main">${items.map(([ic, label, on, badge]) => `<a href="#" class="${on ? 'on' : ''}" data-action data-nav="${esc(label)}">${icon(ic, 16)}<span>${esc(label)}</span>${badge ? `<span class="badge">${badge}</span>` : ''}</a>`).join('')}</nav></div>
   <div class="partner"><div><div class="label">${esc(d.partner.name)}</div><div class="body">${esc(d.partner.role)}</div></div>
     <a href="tel:${d.partner.phone.replace(/\s/g, '')}" data-action>${icon('phone', 16)}<span>${esc(d.partner.phone)}</span></a>
     <a href="mailto:${esc(d.partner.email)}" data-action>${icon('mail', 16)}<span>${esc(d.partner.email)}</span></a></div>`;
@@ -143,12 +143,12 @@ let snapRaf; addEventListener('resize', () => { cancelAnimationFrame(snapRaf); s
 
 function render(d) {
   $('#sidebar').innerHTML = sidebar(d);
+  $('#topnav').innerHTML = `<div class="brand">${logo()}</div><div class="topbar"><label class="search" data-interact>${icon('search', 16)}<input id="q" placeholder="Search matters, documents or plot numbers" aria-label="Search"></label><div class="acts">
+      <button class="btn btn-secondary" data-action id="msgBtn">Message ${esc(d.partner.name.split(' ')[0])} ${icon('messages', 16)}</button>
+      <button class="avatar" data-action id="avatar" title="Sign out" style="border:0">${esc(d.client.initials)}</button></div></div>`;
   const hour = new Date().getHours();
   const greet = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
   $('#main').innerHTML = `
-    <div class="topbar"><label class="search" data-interact>${icon('search', 16)}<input id="q" placeholder="Search matters, documents or plot numbers" aria-label="Search"></label><div class="grow"></div><div class="acts">
-      <button class="btn btn-secondary" data-action id="msgBtn">Message ${esc(d.partner.name.split(' ')[0])} ${icon('messages', 16)}</button>
-      <button class="avatar" data-action id="avatar" title="Sign out" style="border:0">${esc(d.client.initials)}</button></div></div>
     <div style="display:grid;gap:8px"><h1 class="display">${greet}, ${esc(d.client.firstName)}</h1><p class="body intro">Four matters are open. One objection needs your review before 2 March.</p></div>
     <div class="notice">${icon('deadline', 24)}<div class="grow"><b class="label">${esc(d.notice.title)}</b><div class="body">${esc(d.notice.body)}</div></div><a href="#" class="btn btn-ghost" data-action data-mock="The notice">Read the notice ${icon('arrow', 16)}</a></div>
     <section class="card stats" id="stats">${d.stats.map(s => `<div class="stat"><span class="display tabular" data-stat='${JSON.stringify(s)}'>${s.format === 'naira-m' ? '₦' + s.value.toFixed(2) + 'm' : s.value}</span><span class="body">${esc(s.label)}</span></div>`).join('')}</section>

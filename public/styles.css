@@ -90,9 +90,9 @@ a { color: var(--action-strong-100); text-decoration: none; }
 .logo small i { font-style: normal; }
 
 /* App shell */
-.app { display: grid; grid-template-columns: 264px 1fr; min-height: 100vh; }
-.sidebar { background: var(--card-default-100); box-shadow: 0.5px 0 0 var(--border-subtle-100); padding: 32px 24px; display: flex; flex-direction: column; justify-content: space-between; gap: 40px; position: sticky; top: 0; height: 100vh; }
-.nav { display: grid; gap: 8px; margin-top: 40px; }
+.app { display: grid; grid-template-columns: 264px 1fr; min-height: calc(100vh - 80px); }
+.sidebar { background: var(--card-default-100); box-shadow: 0.5px 0 0 var(--border-subtle-100); padding: 32px 24px; display: flex; flex-direction: column; justify-content: space-between; gap: 40px; position: sticky; top: 80px; height: calc(100vh - 80px); }
+.nav { display: grid; gap: 8px; }
 .nav a { display: flex; align-items: center; gap: 8px; height: 40px; margin: 0 -24px; padding: 0 24px; white-space: nowrap; text-wrap: nowrap; color: var(--text-default-100); font: 500 16px/24px var(--sans); }
 .nav a.on { background: var(--action-subtle-100); color: var(--action-strong-100); }
 .nav .badge { margin-left: auto; min-width: 24px; height: 24px; display: grid; place-items: center; padding: 0 8px; background: var(--action-default-100); color: #fff; font: 500 16px/1 var(--sans); }
@@ -100,7 +100,10 @@ a { color: var(--action-strong-100); text-decoration: none; }
 .partner a { display: flex; align-items: center; gap: 8px; }
 .main { padding: 32px 48px 64px; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); grid-auto-rows: 48px; column-gap: 24px; row-gap: 24px; align-content: start; max-width: 1176px; position: relative; }
 .main > * { grid-column: 1 / -1; min-width: 0; }
-.topbar { display: flex; align-items: center; gap: 16px; margin: -32px -48px 0; padding: 16px 48px; background: var(--card-default-100); box-shadow: 0 0.5px 0 var(--elevation-default-15); position: sticky; top: 0; z-index: 30; }
+/* Top nav: spans the whole viewport and stays put */
+.topnav { position: sticky; top: 0; z-index: 30; display: grid; grid-template-columns: 264px minmax(0, 1fr); height: 80px; background: var(--card-default-100); box-shadow: 0 0.5px 0 var(--elevation-default-15); }
+.topnav .brand { display: flex; align-items: center; padding: 0 24px; box-shadow: 0.5px 0 0 var(--border-subtle-100); }
+.topbar { display: flex; align-items: center; gap: 16px; padding: 0 48px; max-width: 1176px; }
 .topbar .search { background: var(--card-subtle-100); box-shadow: none; }
 .topbar .search { flex: 1; min-width: 0; }
 .topbar .grow { display: none; }
@@ -198,7 +201,7 @@ textarea.input { height: 144px; padding: 8px 16px; resize: vertical; }
 .steps ul { margin: 0; padding: 0; display: grid; gap: 8px; }
 
 @media (max-width: 1180px) { .row2 > :first-child, .row2 > :last-child { grid-column: 1 / -1; } .row2 { row-gap: 24px; } .stats { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 860px) { .topbar { margin: -24px -16px 0; padding: 16px; } .app { grid-template-columns: 1fr; } .sidebar { display: none; } .main { padding: 24px 16px 48px; column-gap: 16px; } .timeline { --label: 152px; } }
+@media (max-width: 860px) { .topnav { grid-template-columns: auto minmax(0, 1fr); } .topnav .brand { padding: 0 16px; box-shadow: none; } .topbar { padding: 0 16px 0 0; } .app { grid-template-columns: 1fr; } .sidebar { display: none; } .main { padding: 24px 16px 48px; column-gap: 16px; } .timeline { --label: 152px; } }
 
 /* Layout grid overlay: press G (or add ?grid) — 8 columns, 12 rows of 48 + 24, 8px baseline */
 .main > .grid-overlay { grid-column: auto; grid-row: auto; }
@@ -217,3 +220,7 @@ textarea.input { height: 144px; padding: 8px 16px; resize: vertical; }
 .notice .grow { flex: 1 1 0; min-width: 0; }
 .notice > .btn { flex-basis: 100%; margin-left: 40px; height: 24px; }
 @media (max-width: 860px) { .main > .notice { grid-column: 1 / -1; } }
+
+/* Top nav type: 200 lighter than the body defaults (400 → 200, 500 → 300) */
+.topbar .search input, .topbar .search input::placeholder { font-weight: 200; }
+.topbar .btn, .topbar .avatar { font-weight: 300; }
