@@ -73,7 +73,7 @@ function timeline(d) {
         ${rows}
       </div>
     </div>
-    <div class="tl-foot"><a href="#" class="btn btn-ghost" data-action data-mock="All matters">Open all matters ${icon('arrow', 16)}</a></div>
+    <div class="tl-foot"><a href="#" class="btn btn-secondary" data-action data-mock="All matters">Open all matters</a></div>
   </section>`;
 }
 
@@ -84,7 +84,7 @@ function fees(d) {
   return `<section class="card" id="fees"><div class="t" style="display:grid;gap:8px"><h2 class="heading">Fees, quoted against billed</h2><p class="body intro">Every step was quoted before we started. You’ve been billed ${naira(billed)} of ${naira(quoted)}</p></div>
     <div class="fees">${d.fees.map(f => { const [, def, sub] = AREA[f.area]; return `<div class="fee"><div class="labels"><b>${esc(f.title)}</b><span class="body tabular" data-count="${f.billed}" data-of="${f.quoted}">${f.billed === f.quoted ? `${naira(f.quoted)}, billed in full` : `${naira(f.billed)} of ${naira(f.quoted)}`}</span></div>
       <div class="bar" style="width:${f.quoted / max * 100}%"><i class="q" style="right:0;background:${v(sub)}"></i><i class="b" style="width:${f.billed / f.quoted * 100}%;background:${v(def)}"></i></div></div>`; }).join('')}</div>
-    <div class="next-inv"><div><b class="label">${esc(d.nextInvoice.title)}</b><div class="body">${esc(d.nextInvoice.body)}</div></div><a href="#" class="btn btn-ghost" data-action data-mock="Invoices">See every invoice ${icon('arrow', 16)}</a></div></section>`;
+    <div class="next-inv"><div><b class="label">${esc(d.nextInvoice.title)}</b><div class="body">${esc(d.nextInvoice.body)}</div></div><a href="#" class="btn btn-secondary" data-action data-mock="Invoices">See every invoice</a></div></section>`;
 }
 
 function coming(d) {
@@ -93,13 +93,13 @@ function coming(d) {
 }
 
 function documents(d) {
-  return `<section class="card" id="documents"><div class="card-head" style="align-items:center"><h2 class="heading">Documents on record</h2><a href="#" class="btn btn-ghost" data-action data-mock="All documents">All documents ${icon('arrow', 16)}</a></div>
+  return `<section class="card" id="documents"><div class="card-head" style="align-items:center"><h2 class="heading">Documents on record</h2><a href="#" class="btn btn-secondary" data-action data-mock="All documents">All documents</a></div>
     <table class="docs"><colgroup><col style="width:46%"><col style="width:24%"><col style="width:30%"></colgroup>
       <thead><tr><th class="txt">Document</th><th class="num">Added</th><th class="txt">Status</th></tr></thead>
       <tbody>${d.documents.map(x => `<tr data-interact data-doc="${esc(x.title)}" tabindex="0">
         <td class="txt"><div class="doc"><span style="color:var(--action-default-100)">${icon('document', 24)}</span><div><b class="crop">${esc(x.title)}</b><span class="body crop">${esc(x.matter)}</span></div></div></td>
         <td class="num body">${esc(x.added)}</td>
-        <td class="txt">${x.flag ? `<span class="flag crop"><i class="cell" style="background:var(--action-strong-100)"></i>${esc(x.status)}</span>` : `<span class="body crop">${esc(x.status)}</span>`}</td></tr>`).join('')}</tbody></table></section>`;
+        <td class="txt">${x.flag ? `<button class="btn btn-primary" data-action data-review="${esc(x.title)}">Review</button>` : `<span class="body crop">${esc(x.status)}</span>`}</td></tr>`).join('')}</tbody></table></section>`;
 }
 
 function upload(d) {
@@ -107,7 +107,7 @@ function upload(d) {
     <form id="sendForm" class="upload" novalidate>
       <label class="field"><span>Matter</span><select class="select" name="matter" data-interact>${d.matterOptions.map(o => `<option>${esc(o)}</option>`).join('')}</select></label>
       <label class="field"><span>Document type</span><select class="select" name="type" data-interact>${d.typeOptions.map(o => `<option>${esc(o)}</option>`).join('')}</select></label>
-      <label class="drop" id="drop" data-action><input type="file" name="file" accept="application/pdf,image/*" hidden><span style="color:var(--action-default-100)">${icon('document', 24)}</span><b class="label" id="dropTitle">Drop a PDF or photo here</b><span class="body" id="dropHint">or browse your files. Up to 20 MB</span></label>
+      <label class="drop" id="drop" data-action><input type="file" name="file" accept="application/pdf,image/*" hidden><span style="color:var(--action-default-100)">${icon('document', 24)}</span><b class="label" id="dropTitle">Drop a PDF or photo here</b><span class="body" id="dropHint">Up to 20 MB</span><span class="btn btn-secondary" style="margin-top:8px">Browse files</span></label>
       <label class="field"><span>Plot or title number</span><input class="input" name="plot" placeholder="e.g. FCT/ABJ/2024/0187" data-interact><span class="hint">As it appears on your certificate of occupancy.</span></label>
       <label class="check" data-interact><input type="checkbox" name="original" checked><span class="body" style="color:var(--text-strong-100)">This is the signed original</span></label>
       <div><button class="btn btn-md btn-primary" type="submit" id="sendBtn" data-action><span>Send to Adaeze</span>${icon('arrow', 16)}</button></div>
@@ -144,13 +144,13 @@ let snapRaf; addEventListener('resize', () => { cancelAnimationFrame(snapRaf); s
 function render(d) {
   $('#sidebar').innerHTML = sidebar(d);
   $('#topnav').innerHTML = `<div class="brand">${logo()}</div><div class="topbar"><label class="search" data-interact>${icon('search', 16)}<input id="q" placeholder="Search matters, documents or plot numbers" aria-label="Search"></label><div class="acts">
-      <button class="btn btn-secondary" data-action id="msgBtn">Message ${esc(d.partner.name.split(' ')[0])} ${icon('messages', 16)}</button>
+      <button class="btn btn-primary" data-action id="msgBtn">Message ${esc(d.partner.name.split(' ')[0])} ${icon('messages', 16)}</button>
       <button class="avatar" data-action id="avatar" title="Sign out" style="border:0">${esc(d.client.initials)}</button></div></div>`;
   const hour = new Date().getHours();
   const greet = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
   $('#main').innerHTML = `
     <div style="display:grid;gap:8px"><h1 class="display">${greet}, ${esc(d.client.firstName)}</h1><p class="body intro">Four matters are open. One objection needs your review before 2 March.</p></div>
-    <div class="notice">${icon('deadline', 24)}<div class="grow"><b class="label">${esc(d.notice.title)}</b><div class="body">${esc(d.notice.body)}</div></div><a href="#" class="btn btn-ghost" data-action data-mock="The notice">Read the notice ${icon('arrow', 16)}</a></div>
+    <div class="notice ad-div" id="ad-div" data-name="ad-div">${icon('deadline', 24)}<div class="grow"><b class="label">${esc(d.notice.title)}</b><div class="body">${esc(d.notice.body)}</div></div><a href="#" class="btn btn-primary" data-action data-mock="The notice">Read the notice</a></div>
     <section class="card stats" id="stats">${d.stats.map(s => `<div class="stat"><span class="display tabular" data-stat='${JSON.stringify(s)}'>${s.format === 'naira-m' ? '₦' + s.value.toFixed(2) + 'm' : s.value}</span><span class="body">${esc(s.label)}</span></div>`).join('')}</section>
     ${timeline(d)}
     <div class="row2">${fees(d)}${coming(d)}</div>
@@ -191,6 +191,7 @@ function animate() {
 function wire(d) {
   document.querySelectorAll('[data-nav]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); if (a.dataset.nav !== 'Overview') toast(`${esc(a.dataset.nav)} isn’t built in this test yet`); }));
   document.querySelectorAll('[data-mock]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); toast(`${esc(a.dataset.mock)}: not built in this test yet`); }));
+  document.querySelectorAll('[data-review]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); toast(`Opening “${esc(b.dataset.review)}” for your review (mock)`); }));
   document.querySelectorAll('[data-doc]').forEach(r => { const open = () => toast(`Opening “${esc(r.dataset.doc)}” (mock)`); r.addEventListener('click', open); r.addEventListener('keydown', e => { if (e.key === 'Enter') open(); }); });
   $('#avatar').addEventListener('click', () => { localStorage.removeItem('ff-name'); localStorage.removeItem('ff-session'); pageLeave('/'); });
   $('#msgBtn').addEventListener('click', () => openMessage(d));
@@ -209,7 +210,7 @@ function wire(d) {
     btn.disabled = true; const was = btn.innerHTML; btn.innerHTML = '<span class="spinner"></span><span>Sending</span>';
     const r = await fetch('/api/documents', { method: 'POST', body: new FormData(e.target) }).then(x => x.json()).catch(() => ({ reference: 'FF-DOC-LOCAL' }));
     btn.disabled = false; btn.innerHTML = was; toast(`${icon('check', 16)} Sent to Adaeze. Reference ${esc(r.reference)}`);
-    e.target.reset(); drop.classList.remove('has'); $('#dropTitle').textContent = 'Drop a PDF or photo here'; $('#dropHint').textContent = 'or browse your files. Up to 20 MB'; $('#dropHint').style.color = '';
+    e.target.reset(); drop.classList.remove('has'); $('#dropTitle').textContent = 'Drop a PDF or photo here'; $('#dropHint').textContent = 'Up to 20 MB'; $('#dropHint').style.color = '';
   });
 }
 
